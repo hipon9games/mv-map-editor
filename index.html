@@ -1,0 +1,4919 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>MV Map Editor v0.2</title>
+<style>
+  :root {
+    --bg-app: #0f141c;
+    --bg-panel: #161d29;
+    --bg-surface: #1f2937;
+    --bg-hover: #2b3749;
+    --border: #2c384a;
+    --border-strong: #3f4f66;
+    --text-main: #eef2f7;
+    --text-sub: #c2ccd9;
+    --text-muted: #8492a6;
+    --accent: #3b82f6;
+    --accent-soft: rgba(59, 130, 246, 0.18);
+    --accent-hover: #2563eb;
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.16);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.16);
+    --amber: #f59e0b;
+    --radius: 6px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --text-sm: 12px;
+    --text-body: 13px;
+    --text-heading: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-app);
+    color: var(--text-main);
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+  }
+
+  /* トップバー */
+  .topbar {
+    height: 48px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 10px;
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+
+  .topbar-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 4px;
+  }
+
+  .version-badge {
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: #93c5fd;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+  }
+
+  .mode-tabs {
+    display: flex;
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2px;
+  }
+
+  .mode-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .mode-tab:hover {
+    color: var(--text-main);
+  }
+
+  .mode-tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 5px 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .btn-danger {
+    background: var(--red-soft);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.28);
+    border-color: var(--red);
+    color: #fff;
+  }
+
+  .btn-sm {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  .btn-block {
+    width: 100%;
+  }
+
+  .divider-v {
+    width: 1px;
+    height: 22px;
+    background: var(--border);
+    margin: 0 2px;
+  }
+
+  .autosave-pill {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+  }
+
+  /* 3ペイン・ワークスペース */
+  .workspace {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sidebar {
+    width: 268px;
+    background: var(--bg-panel);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .sidebar-left {
+    border-right: 1px solid var(--border);
+  }
+
+  .sidebar-right {
+    width: 296px;
+    border-left: 1px solid var(--border);
+  }
+
+  .panel-section {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-title {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--text-sub);
+    letter-spacing: 0.02em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tool-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .tool-btn {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 7px 9px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-align: left;
+  }
+
+  .tool-btn:hover {
+    background: var(--bg-hover);
+  }
+
+  .tool-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #dbeafe;
+    font-weight: 600;
+  }
+
+  .guide-box {
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    font-size: 11px;
+    color: var(--text-sub);
+    line-height: 1.55;
+  }
+
+  .guide-box strong {
+    color: #93c5fd;
+    font-weight: 600;
+  }
+
+  .palette-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .palette-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+
+  .palette-item:hover {
+    background: var(--bg-hover);
+  }
+
+  .palette-item.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  .swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .palette-label {
+    flex: 1;
+    font-size: 12px;
+  }
+
+  /* フォーム */
+  .form-row {
+    margin-bottom: 8px;
+  }
+
+  .form-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .input, .select, .textarea {
+    width: 100%;
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 6px 8px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+    user-select: text;
+  }
+
+  .textarea {
+    resize: vertical;
+    min-height: 50px;
+  }
+
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .input-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 3px 0;
+    color: var(--text-sub);
+  }
+
+  .checkbox-row input[type="checkbox"] {
+    accent-color: var(--accent);
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+  }
+
+  /* 中央キャンバス */
+  .canvas-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    min-width: 0;
+    background: #0b1017;
+  }
+
+  .canvas-wrap {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  canvas#editorCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  /* ステータスバー */
+  .statusbar {
+    height: 28px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    font-size: 11px;
+    color: var(--text-sub);
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .status-left, .status-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .status-mono {
+    font-family: var(--font-mono);
+    color: var(--text-main);
+  }
+
+  .status-msg {
+    color: #93c5fd;
+  }
+
+  .status-msg.error {
+    color: #fca5a5;
+  }
+
+  /* バッジ・警告リスト */
+  .badge-warn {
+    background: var(--red-soft);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .badge-ok {
+    background: var(--green-soft);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .list-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 185px;
+    overflow-y: auto;
+  }
+
+  .warn-item {
+    background: var(--red-soft);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    border-radius: var(--radius);
+    padding: 6px 8px;
+    font-size: 11px;
+    color: #fecaca;
+    cursor: pointer;
+  }
+
+  .warn-item:hover {
+    border-color: var(--red);
+  }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-sub);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* モーダル */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.76);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-sm {
+    max-width: 420px;
+  }
+
+  .modal-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .modal-body {
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .modal-footer {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .code-area {
+    width: 100%;
+    height: 320px;
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: #e2e8f0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 10px;
+    resize: vertical;
+    user-select: text;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 960px) {
+    .sidebar { width: 228px; }
+    .sidebar-right { width: 252px; }
+  }
+  body {
+    height: 100vh;
+    height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* モバイル専用要素はデフォルト（PC UI）では非表示 */
+  .mobile-only {
+    display: none !important;
+  }
+
+  .drawer-header {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-panel);
+    font-weight: 700;
+    font-size: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.58);
+    z-index: 590;
+    display: none;
+  }
+
+  .drawer-backdrop.open {
+    display: block;
+  }
+
+  .mobile-bottom-bar {
+    display: none;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    flex-shrink: 0;
+    z-index: 500;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mob-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mob-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mob-btn {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: 8px;
+    min-height: 40px;
+    padding: 0 11px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .mob-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #dbeafe;
+  }
+
+  .mob-btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .mob-btn-grow {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mob-badge {
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mob-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    flex-shrink: 0;
+  }
+
+  /* =====================================================
+   * スマホUIモード (body.ui-mobile)
+   * ===================================================== */
+  body.ui-mobile .desktop-only {
+    display: none !important;
+  }
+
+  body.ui-mobile .mobile-only {
+    display: inline-flex !important;
+  }
+
+  body.ui-mobile .topbar {
+    height: auto;
+    min-height: 48px;
+    padding: calc(4px + env(safe-area-inset-top)) 8px 4px;
+    gap: 6px;
+    justify-content: space-between;
+  }
+
+  body.ui-mobile .brand {
+    font-size: 13px;
+    margin-right: 0;
+    gap: 4px;
+  }
+
+  body.ui-mobile .version-badge {
+    font-size: 10px;
+    padding: 1px 5px;
+  }
+
+  body.ui-mobile .mode-tab {
+    padding: 6px 10px;
+    font-size: 12px;
+    min-height: 34px;
+  }
+
+  body.ui-mobile .topbar .btn {
+    min-height: 34px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  body.ui-mobile .workspace {
+    flex-direction: column;
+    position: relative;
+  }
+
+  body.ui-mobile .canvas-area {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+  }
+
+  body.ui-mobile .statusbar {
+    height: 24px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
+  body.ui-mobile .sidebar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100% !important;
+    max-height: 70vh;
+    max-height: 70dvh;
+    border: none;
+    border-top: 1px solid var(--border-strong);
+    border-radius: 16px 16px 0 0;
+    z-index: 600;
+    transform: translateY(105%);
+    transition: transform 0.2s ease-out;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+  }
+
+  body.ui-mobile .sidebar.drawer-open {
+    transform: translateY(0);
+  }
+
+  body.ui-mobile .drawer-header {
+    display: flex;
+  }
+
+  body.ui-mobile .mobile-bottom-bar {
+    display: flex;
+  }
+
+  body.ui-mobile .tool-btn,
+  body.ui-mobile .palette-item,
+  body.ui-mobile .sidebar .btn {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  body.ui-mobile .input,
+  body.ui-mobile .select,
+  body.ui-mobile .textarea {
+    font-size: 16px; /* iOS Safariの自動ズーム防止 */
+    min-height: 40px;
+  }
+
+  body.ui-mobile .checkbox-row {
+    min-height: 36px;
+    font-size: 13px;
+  }
+
+  body.ui-mobile .checkbox-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+  }
+
+  body.ui-mobile .modal-body {
+    padding: 12px;
+  }
+
+  /* =====================================================
+   * テストプレイ・オーバーレイ
+   * ===================================================== */
+  .playtest-overlay {
+    position: fixed;
+    inset: 0;
+    background: #070b12;
+    z-index: 2000;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .playtest-overlay.open {
+    display: flex;
+  }
+
+  .playtest-header {
+    height: 44px;
+    padding: env(safe-area-inset-top) 10px 0;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+    font-size: 12px;
+  }
+
+  .playtest-header-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .playtest-room-label {
+    font-weight: 700;
+    color: #fef08a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .playtest-stage {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    background: #070b12;
+  }
+
+  canvas#playtestCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  .playtest-toast {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 20, 28, 0.9);
+    border: 1px solid var(--accent);
+    color: #eef2f7;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s;
+    white-space: nowrap;
+  }
+
+  .playtest-toast.show {
+    opacity: 1;
+  }
+
+  .playtest-hint {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: rgba(226, 232, 240, 0.65);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .touch-pad {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    display: none;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 16px;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  body.ui-mobile .touch-pad,
+  .playtest-overlay.touch-visible .touch-pad {
+    display: flex;
+  }
+
+  body.ui-mobile .playtest-hint {
+    display: none;
+  }
+
+  .touch-cluster {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: auto;
+  }
+
+  .touch-btn {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: rgba(31, 41, 55, 0.62);
+    border: 2px solid rgba(148, 163, 184, 0.45);
+    color: #eef2f7;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .touch-btn.pressed {
+    background: rgba(59, 130, 246, 0.68);
+    border-color: #93c5fd;
+  }
+
+  .touch-btn-jump {
+    width: 68px;
+    height: 68px;
+    font-size: 12px;
+    background: rgba(16, 185, 129, 0.48);
+    border-color: rgba(110, 231, 183, 0.65);
+  }
+
+  .touch-btn-jump.pressed {
+    background: rgba(16, 185, 129, 0.85);
+  }
+
+  .touch-btn-atk {
+    width: 52px;
+    height: 52px;
+    font-size: 18px;
+    background: rgba(245, 158, 11, 0.42);
+    border-color: rgba(251, 191, 36, 0.65);
+  }
+
+  .touch-btn-sm {
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .btn-play {
+    background: var(--green-soft);
+    border-color: rgba(16, 185, 129, 0.6);
+    color: #6ee7b7;
+    font-weight: 700;
+  }
+
+  .btn-play:hover:not(:disabled) {
+    background: rgba(16, 185, 129, 0.28);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  /* =====================================================
+   * v0.2 UIブラッシュアップ（タイポ整理・数値等幅・クイックタイル）
+   * ===================================================== */
+  .status-mono,
+  .autosave-pill,
+  .version-badge {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .statusbar {
+    font-size: var(--text-sm);
+  }
+
+  .form-label,
+  .guide-box,
+  .legend-grid,
+  .warn-item,
+  .autosave-pill {
+    font-size: var(--text-sm);
+  }
+
+  .mob-quick-tiles {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mob-quick-tiles::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mob-tile-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 0 9px;
+    border-radius: 7px;
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+    color: var(--text-sub);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .mob-tile-chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #eef2f7;
+  }
+
+  body.ui-mobile .statusbar {
+    height: 26px;
+    font-size: 11px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.ui-mobile .sidebar,
+    .playtest-toast {
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- トップバー -->
+  <header class="topbar">
+    <div class="topbar-group">
+      <div class="brand">
+        <span class="desktop-only">MV Map Editor</span>
+        <span class="mobile-only">MV</span>
+        <span class="version-badge">v0.2</span>
+      </div>
+      <div class="mode-tabs">
+        <button id="tabWorld" class="mode-tab active" type="button"><span class="desktop-only">全体マップ (World)</span><span class="mobile-only">全体</span></button>
+        <button id="tabRoom" class="mode-tab" type="button"><span class="desktop-only">部屋編集 (Room)</span><span class="mobile-only">部屋</span></button>
+      </div>
+    </div>
+
+    <div class="topbar-group">
+      <button id="btnUndo" class="btn" type="button" title="元に戻す (Ctrl+Z)">↶<span class="desktop-only"> 戻す</span></button>
+      <button id="btnRedo" class="btn" type="button" title="やり直す (Ctrl+Y)">↷<span class="desktop-only"> やり直す</span></button>
+      <div class="divider-v desktop-only"></div>
+      <button id="btnZoomOut" class="btn btn-sm desktop-only" type="button" title="縮小">－</button>
+      <span id="zoomLabel" class="status-mono desktop-only" style="font-size:11px;min-width:42px;text-align:center;">100%</span>
+      <button id="btnZoomIn" class="btn btn-sm desktop-only" type="button" title="拡大">＋</button>
+    </div>
+
+    <div class="topbar-group">
+      <button id="btnPlaytest" class="btn btn-play" type="button" title="テストプレイ開始">▶<span class="desktop-only"> プレイ</span></button>
+      <button id="btnToggleUiMode" class="btn" type="button" title="PC / スマホUIを切り替え">📱<span class="desktop-only"> スマホUI</span></button>
+      <button id="btnMobileMenu" class="btn mobile-only" type="button" title="メニュー">⋯</button>
+      <span id="autosaveStatus" class="autosave-pill desktop-only">自動保存: 待機中</span>
+      <button id="btnSaveJson" class="btn btn-primary desktop-only" type="button">JSON保存</button>
+      <button id="btnOpenImport" class="btn desktop-only" type="button">JSON読込</button>
+      <button id="btnOpenPreview" class="btn desktop-only" type="button">JSONプレビュー</button>
+      <button id="btnResetSample" class="btn btn-danger desktop-only" type="button">サンプル初期化</button>
+    </div>
+  </header>
+
+  <!-- メイン3ペイン -->
+  <div class="workspace">
+    <!-- 左サイドバー -->
+    <aside class="sidebar sidebar-left" id="sidebarLeft">
+      <div class="drawer-header">
+        <span>🛠 ツール・パレット</span>
+        <button class="btn btn-sm" id="btnCloseLeftDrawer" type="button">✕</button>
+      </div>
+      <!-- 全体マップモード用ツール -->
+      <div id="worldToolsPanel">
+        <div class="panel-section">
+          <div class="panel-title">ワールドツール</div>
+          <div class="tool-stack">
+            <button class="tool-btn active" data-world-tool="select" type="button">[1] 選択・移動 (V)</button>
+            <button class="tool-btn" data-world-tool="create" type="button">[2] 大部屋作成 (N)</button>
+            <button class="tool-btn" data-world-tool="corridor" type="button">[3] 通路接続 (C)</button>
+          </div>
+          <div id="createToolOption" style="margin-top:8px;">
+            <label class="checkbox-row">
+              <input type="checkbox" id="chkReturnToSelect">
+              <span>作成後に選択ツールへ戻す</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">現在のツール操作</div>
+          <div id="worldToolGuide" class="guide-box"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">部屋操作</div>
+          <div class="tool-stack">
+            <button id="btnAddRoom1x1" class="btn btn-block" type="button">＋ 1×1部屋追加</button>
+            <div class="input-grid-2">
+              <button id="btnDuplicateRoom" class="btn" type="button">選択部屋を複製</button>
+              <button id="btnDeleteRoom" class="btn btn-danger" type="button">選択部屋を削除</button>
+            </div>
+            <button id="btnFitWorld" class="btn btn-block" type="button">全体表示にフィット</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">凡例</div>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="legend-dot" style="background:#10b981;"></span>スタート (start)</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#3b82f6;"></span>通常 (normal)</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#f43f5e;"></span>セーブ (save)</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#06b6d4;"></span>ワープ (warp)</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#a855f7;"></span>ボス (boss)</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#ef4444;"></span>接続警告 (×)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 部屋編集モード用ツール -->
+      <div id="roomToolsPanel" style="display:none;">
+        <div class="panel-section">
+          <div class="panel-title">描画ツール</div>
+          <div class="tool-grid">
+            <button class="tool-btn active" data-room-tool="line" type="button">／ 直線 (L)</button>
+            <button class="tool-btn" data-room-tool="pen" type="button">✎ ペン (B)</button>
+            <button class="tool-btn" data-room-tool="rect" type="button">▭ 矩形塗り (R)</button>
+            <button class="tool-btn" data-room-tool="fill" type="button">◩ 塗りつぶし (G)</button>
+            <button class="tool-btn" data-room-tool="eraser" type="button">⌫ 消しゴム (E)</button>
+            <button class="tool-btn" data-room-tool="entity" type="button">★ エンティティ (T)</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">タイルパレット</div>
+          <div id="tilePaletteList" class="palette-list"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">エンティティパレット</div>
+          <div id="entityPaletteList" class="palette-list"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">部屋補助</div>
+          <div class="tool-stack">
+            <button id="btnBuildBorder" class="btn btn-block" type="button">外周に壁枠を生成（既存ドア維持）</button>
+            <button id="btnClearRoom" class="btn btn-danger btn-block" type="button">部屋内をクリア</button>
+            <button id="btnBackToWorld" class="btn btn-primary btn-block" type="button">全体マップへ戻る (Esc)</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中央キャンバス -->
+    <main class="canvas-area">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="editorCanvas"></canvas>
+      </div>
+      <footer class="statusbar">
+        <div class="status-left">
+          <span id="statusTool" class="status-mono">[選択・移動]</span>
+          <span id="statusMessage" class="status-msg">準備完了</span>
+        </div>
+        <div class="status-right">
+          <span id="statusCoord" class="status-mono">座標: -</span>
+          <span id="statusZoom" class="status-mono">100%</span>
+        </div>
+      </footer>
+    </main>
+
+    <!-- 右サイドバー -->
+    <aside class="sidebar sidebar-right" id="sidebarRight">
+      <div class="drawer-header">
+        <span>⚙ プロパティ・接続チェック</span>
+        <button class="btn btn-sm" id="btnCloseRightDrawer" type="button">✕</button>
+      </div>
+      <!-- 選択部屋のプロパティ -->
+      <div class="panel-section">
+        <div class="panel-title">
+          <span>部屋プロパティ</span>
+          <button id="btnEnterRoom" class="btn btn-sm btn-primary" type="button">この部屋を編集</button>
+        </div>
+        <div id="noRoomSelectedMsg" style="color:var(--text-muted);font-size:12px;display:none;">
+          部屋が選択されていません。
+        </div>
+        <div id="roomPropForm">
+          <div class="form-row">
+            <label class="form-label">部屋名</label>
+            <input id="propName" class="input" type="text">
+          </div>
+          <div class="input-grid-2 form-row">
+            <div>
+              <label class="form-label">エリア名</label>
+              <input id="propArea" class="input" type="text">
+            </div>
+            <div>
+              <label class="form-label">エリアカラー</label>
+              <input id="propAreaColor" class="input" type="color" style="height:30px;padding:2px;">
+            </div>
+          </div>
+          <div class="input-grid-2 form-row">
+            <div>
+              <label class="form-label">部屋タイプ</label>
+              <select id="propType" class="select">
+                <option value="normal">normal (通常)</option>
+                <option value="start">start (スタート)</option>
+                <option value="save">save (セーブ)</option>
+                <option value="warp">warp (ワープ)</option>
+                <option value="boss">boss (ボス)</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">必要スキル</label>
+              <select id="propAbility" class="select">
+                <option value="none">なし</option>
+                <option value="double_jump">二段ジャンプ</option>
+                <option value="slide">スライディング</option>
+                <option value="wall_jump">壁蹴り</option>
+                <option value="dash">空中ダッシュ</option>
+                <option value="key">鍵</option>
+              </select>
+            </div>
+          </div>
+          <div class="input-grid-2 form-row">
+            <div>
+              <label class="form-label">幅 (1〜6 ユニット)</label>
+              <input id="propGW" class="input" type="number" min="1" max="6">
+            </div>
+            <div>
+              <label class="form-label">高さ (1〜6 ユニット)</label>
+              <input id="propGH" class="input" type="number" min="1" max="6">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 選択エンティティ編集（Roomモード時） -->
+      <div class="panel-section" id="entityInspectorSection" style="display:none;">
+        <div class="panel-title">
+          <span>選択エンティティ</span>
+          <button id="btnDeleteEntity" class="btn btn-sm btn-danger" type="button">削除</button>
+        </div>
+        <div class="form-row">
+          <label class="form-label">エンティティID</label>
+          <input id="entPropId" class="input" type="text">
+        </div>
+        <div class="form-row">
+          <label class="form-label">メモ / パラメータ</label>
+          <textarea id="entPropNote" class="textarea" placeholder="ドロップアイテムやイベントIDなど"></textarea>
+        </div>
+      </div>
+
+      <!-- 部屋編集時の表示補助設定 -->
+      <div class="panel-section" id="roomGuideSection" style="display:none;">
+        <div class="panel-title">表示補助ガイド</div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkGhostNeighbors" checked>
+          <span>隣接部屋のゴースト表示</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkJumpGuide" checked>
+          <span>ジャンプ到達ガイド表示</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkUnitGrid" checked>
+          <span>ユニット境界線表示 (16×10)</span>
+        </label>
+        <div class="input-grid-2" style="margin-top:6px;">
+          <div>
+            <label class="form-label">通常ジャンプ高</label>
+            <input id="inpJumpSingleH" class="input" type="number" step="0.5" min="1" max="15" value="3.5">
+          </div>
+          <div>
+            <label class="form-label">通常ジャンプ距離</label>
+            <input id="inpJumpSingleD" class="input" type="number" step="0.5" min="1" max="20" value="4.5">
+          </div>
+        </div>
+        <div class="input-grid-2" style="margin-top:6px;">
+          <div>
+            <label class="form-label">二段ジャンプ高</label>
+            <input id="inpJumpDoubleH" class="input" type="number" step="0.5" min="1" max="20" value="6.5">
+          </div>
+          <div>
+            <label class="form-label">二段ジャンプ距離</label>
+            <input id="inpJumpDoubleD" class="input" type="number" step="0.5" min="1" max="25" value="7.5">
+          </div>
+        </div>
+      </div>
+
+      <!-- 自動接続チェック一覧 -->
+      <div class="panel-section">
+        <div class="panel-title">
+          <span>接続チェック一覧</span>
+          <span id="connectionBadge" class="badge-ok">正常</span>
+        </div>
+        <div id="connectionWarnList" class="list-box"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- モバイル用ドロワー背景 -->
+  <div id="mobileDrawerBackdrop" class="drawer-backdrop"></div>
+
+  <!-- モバイル用ボトム操作バー -->
+  <nav id="mobileBottomBar" class="mobile-bottom-bar" aria-label="モバイル操作バー">
+    <!-- 全体マップ用 -->
+    <div id="mobWorldRow" class="mob-row">
+      <button class="mob-btn active" data-mob-world-tool="select" type="button">移動</button>
+      <button class="mob-btn" data-mob-world-tool="create" type="button">部屋作成</button>
+      <button class="mob-btn" data-mob-world-tool="corridor" type="button">通路</button>
+      <button id="mobBtnEnterRoom" class="mob-btn mob-btn-primary" type="button">編集</button>
+      <button id="mobBtnFitWorld" class="mob-btn" type="button">全体</button>
+    </div>
+    <!-- 部屋編集用：クイックタイル切替 -->
+    <div id="mobQuickTilesRow" class="mob-quick-tiles" style="display:none;">
+      <button class="mob-tile-chip active" data-mob-tile="1" type="button"><span class="mob-swatch" style="background:#475569;"></span>壁</button>
+      <button class="mob-tile-chip" data-mob-tile="2" type="button"><span class="mob-swatch" style="background:#0d9488;"></span>足場</button>
+      <button class="mob-tile-chip" data-mob-tile="3" type="button"><span class="mob-swatch" style="background:#dc2626;"></span>トゲ</button>
+      <button class="mob-tile-chip" data-mob-tile="4" type="button"><span class="mob-swatch" style="background:#10b981;"></span>ドア</button>
+      <button class="mob-tile-chip" data-mob-tile="5" type="button"><span class="mob-swatch" style="background:#b45309;"></span>壊壁</button>
+    </div>
+    <!-- 部屋編集用 -->
+    <div id="mobRoomRow" class="mob-row" style="display:none;">
+      <button class="mob-btn active" data-mob-room-tool="line" type="button">直線</button>
+      <button class="mob-btn" data-mob-room-tool="pen" type="button">ペン</button>
+      <button class="mob-btn" data-mob-room-tool="rect" type="button">矩形</button>
+      <button class="mob-btn" data-mob-room-tool="fill" type="button">塗潰</button>
+      <button class="mob-btn" data-mob-room-tool="eraser" type="button">消</button>
+      <button class="mob-btn" data-mob-room-tool="entity" type="button">★</button>
+    </div>
+    <!-- 共通ドロワー＆現在パレット表示 -->
+    <div class="mob-row">
+      <button id="mobBtnOpenLeft" class="mob-btn mob-btn-grow" type="button">
+        <span id="mobCurrentSwatch" class="mob-swatch" style="background:#475569;"></span>
+        <span id="mobLeftBtnLabel">ツール・パレット</span>
+      </button>
+      <button id="mobBtnOpenRight" class="mob-btn mob-btn-grow" type="button">
+        <span>プロパティ</span>
+        <span id="mobWarnBadge" class="mob-badge" style="display:none;">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- モーダル：モバイル用メニュー -->
+  <div id="modalMobileMenu" class="modal-backdrop">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <span>メニュー</span>
+        <button class="btn btn-sm" data-close-modal="modalMobileMenu" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="mobAutosaveText" class="guide-box" style="text-align:center;">自動保存: 待機中</div>
+        <div class="input-grid-2">
+          <button id="mobBtnZoomOut" class="btn" type="button">－ 縮小</button>
+          <button id="mobBtnZoomIn" class="btn" type="button">＋ 拡大</button>
+        </div>
+        <button id="mobBtnSaveJson" class="btn btn-primary btn-block" type="button">JSON保存</button>
+        <button id="mobBtnOpenImport" class="btn btn-block" type="button">JSON読込</button>
+        <button id="mobBtnOpenPreview" class="btn btn-block" type="button">JSONプレビュー</button>
+        <button id="mobBtnResetSample" class="btn btn-danger btn-block" type="button">サンプル初期化</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル：JSONプレビュー＆コピー -->
+  <div id="modalPreview" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <span>JSONプレビュー (metroidvania-map-v1 / v2)</span>
+        <button class="btn btn-sm" data-close-modal="modalPreview" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="previewJsonText" class="code-area" readonly></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCopyJson" class="btn btn-primary" type="button">クリップボードにコピー</button>
+        <button class="btn" data-close-modal="modalPreview" type="button">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル：JSON読込（ファイル選択＋テキスト貼り付け） -->
+  <div id="modalImport" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <span>JSON読込</span>
+        <button class="btn btn-sm" data-close-modal="modalImport" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label class="form-label">1. ファイルから読み込む (.json)</label>
+          <input id="fileImportInput" type="file" accept=".json,application/json" class="input">
+        </div>
+        <div class="form-row">
+          <label class="form-label">2. またはJSONテキストを貼り付けて読み込む</label>
+          <textarea id="pasteImportText" class="code-area" style="height:220px;" placeholder='{"format":"metroidvania-map-v1", ...}'></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnApplyPasteJson" class="btn btn-primary" type="button">貼り付け内容を読み込む</button>
+        <button class="btn" data-close-modal="modalImport" type="button">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル：サンプル初期化確認 -->
+  <div id="modalConfirmReset" class="modal-backdrop">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <span>サンプル初期化の確認</span>
+        <button class="btn btn-sm" data-close-modal="modalConfirmReset" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--text-sub);line-height:1.6;">
+          現在のマップを破棄して、初期の5部屋サンプルマップに戻しますか？<br>
+          （初期化後も Ctrl+Z で直前の状態に戻せます）
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="btnDoResetSample" class="btn btn-danger" type="button">初期化する</button>
+        <button class="btn" data-close-modal="modalConfirmReset" type="button">キャンセル</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- テストプレイ・オーバーレイ -->
+  <div id="playtestOverlay" class="playtest-overlay">
+    <div class="playtest-header">
+      <div class="playtest-header-group">
+        <span class="version-badge" style="border-color:var(--green);background:var(--green-soft);color:#6ee7b7;">PLAY</span>
+        <span id="playtestRoomLabel" class="playtest-room-label">-</span>
+        <span id="playtestHpLabel" class="status-mono" style="color:#fca5a5;">HP 5/5</span>
+      </div>
+      <div class="playtest-header-group">
+        <button id="btnPlayFromStart" class="btn btn-sm desktop-only" type="button">スタートから</button>
+        <button id="btnPlayRespawn" class="btn btn-sm" type="button">↺</button>
+        <button id="btnPlayTogglePad" class="btn btn-sm" type="button" title="仮想ボタン表示切替">🎮</button>
+        <button id="btnPlayClose" class="btn btn-sm btn-danger" type="button">✕ 終了</button>
+      </div>
+    </div>
+    <div class="playtest-stage" id="playtestStage">
+      <canvas id="playtestCanvas"></canvas>
+      <div id="playtestToast" class="playtest-toast"></div>
+      <div class="playtest-hint">← → / A D: 移動　Space / ↑ / Z: ジャンプ（二段OK）　↓+J: すり抜け　X / J: 攻撃(壁破壊)　R: 復活　Esc: 終了</div>
+      <div class="touch-pad" id="playtestTouchPad">
+        <div class="touch-cluster">
+          <button class="touch-btn" data-tkey="left" type="button">◀</button>
+          <button class="touch-btn touch-btn-sm" data-tkey="down" type="button">▼</button>
+          <button class="touch-btn" data-tkey="right" type="button">▶</button>
+        </div>
+        <div class="touch-cluster">
+          <button class="touch-btn touch-btn-atk" data-tkey="attack" type="button">⚔</button>
+          <button class="touch-btn touch-btn-jump" data-tkey="jump" type="button">JUMP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+   * 定数・マスタ定義
+   * ========================================================= */
+  const UNIT_W = 16;
+  const UNIT_H = 10;
+  const TILE_SIZE = 16;
+  const MAX_UNIT_SPAN = 6;
+  const AUTOSAVE_KEY = 'mv_map_editor_v2_autosave';
+  const UI_MODE_KEY = 'mv_map_editor_ui_mode';
+
+  const WORLD_CELL_W = 96;
+  const WORLD_CELL_H = 60;
+  const ROOM_BASE_TILE = 28;
+
+  const ROOM_TYPE_COLORS = {
+    normal: { fill: '#1e293b', stroke: '#3b82f6' },
+    start:  { fill: '#132f28', stroke: '#10b981' },
+    save:   { fill: '#3b1722', stroke: '#f43f5e' },
+    warp:   { fill: '#123442', stroke: '#06b6d4' },
+    boss:   { fill: '#2e1645', stroke: '#a855f7' }
+  };
+
+  const TILES = [
+    { id: 0, name: '空気 (EMPTY)',           color: '#0f141c', short: '0' },
+    { id: 1, name: '壁 / 床 (SOLID)',        color: '#475569', short: '1' },
+    { id: 2, name: 'すり抜け足場 (ONEWAY)',  color: '#0d9488', short: '2' },
+    { id: 3, name: 'トゲ / ダメージ (SPIKE)', color: '#dc2626', short: '3' },
+    { id: 4, name: '出入り口 (DOOR)',        color: '#10b981', short: '4' },
+    { id: 5, name: '壊せる壁 (BREAKABLE)',   color: '#b45309', short: '5' }
+  ];
+
+  const ENTITIES = [
+    { type: 'player_start', name: 'プレイヤー開始位置', color: '#10b981', icon: 'P' },
+    { type: 'enemy',        name: '敵スポーン',         color: '#ef4444', icon: 'E' },
+    { type: 'item',         name: 'アイテム / レリック', color: '#f59e0b', icon: 'I' },
+    { type: 'save_point',   name: 'セーブポイント',     color: '#f43f5e', icon: 'S' },
+    { type: 'warp',         name: 'ワープ装置',         color: '#06b6d4', icon: 'W' },
+    { type: 'boss',         name: 'ボス',               color: '#a855f7', icon: 'B' },
+    { type: 'event',        name: 'イベントトリガー',   color: '#60a5fa', icon: '!' }
+  ];
+
+  const WORLD_TOOL_GUIDES = {
+    select: '<strong>選択・移動 (V)</strong><br>・部屋をクリックで選択、ドラッグで1ユニット単位移動<br>・部屋をダブルクリックで「部屋編集」へ<br>・空きマスドラッグでカメラパン / ホイールでズーム',
+    create: '<strong>大部屋作成 (N)</strong><br>・空きマスを左ドラッグして 1×1〜6×6 の新規部屋を作成<br>・単クリックのみで 1×1 部屋を作成<br>・右クリックまたは Esc で選択ツールに戻ります',
+    corridor: '<strong>通路接続 (C)</strong><br>・部屋Aから部屋Bへドラッグで自動接続（隣接ならドア開通、離れていれば空きマスに通路部屋を自動生成）<br>・<strong>通路を閉じる</strong>: 緑色の接続済みドア境界マーカーをクリック'
+  };
+
+  /* =========================================================
+   * アプリケーション状態
+   * ========================================================= */
+  const state = {
+    uiMode: 'desktop',       // 'desktop' | 'mobile'
+    mobileDrawer: null,      // null | 'left' | 'right'
+    mode: 'world',           // 'world' | 'room'
+    worldTool: 'select',     // 'select' | 'create' | 'corridor'
+    roomTool: 'line',        // 'line' | 'pen' | 'rect' | 'fill' | 'eraser' | 'entity'
+    returnToSelectAfterCreate: false,
+
+    selectedTileId: 1,
+    selectedEntityType: 'enemy',
+    selectedRoomId: null,
+    selectedEntityIndex: -1,
+
+    showGhostNeighbors: true,
+    showJumpGuide: true,
+    showUnitGrid: true,
+
+    cameras: {
+      world: { x: 180, y: 120, zoom: 1.0 },
+      room:  { x: 60,  y: 60,  zoom: 1.0 }
+    },
+
+    map: null,
+    undoStack: [],
+    redoStack: [],
+    connectionWarnings: [],
+    connectedPairs: [],      // { roomA, unitA, roomB, unitB, orientation: 'v'|'h', wx, wy }
+    fileHandle: null,
+    isSpaceDown: false,
+
+    pointer: {
+      down: false,
+      button: 0,
+      lastX: 0,
+      lastY: 0,
+      isPanning: false,
+      hoverGX: 0,
+      hoverGY: 0,
+      hoverTX: -1,
+      hoverTY: -1,
+
+      // World: 部屋移動ドラッグ
+      draggingRoom: null,
+      dragOffsetGX: 0,
+      dragOffsetGY: 0,
+      dragPreviewGX: 0,
+      dragPreviewGY: 0,
+      dragOverlap: false,
+
+      // World: 大部屋作成ドラッグ
+      creatingRoom: false,
+      createStartGX: 0,
+      createStartGY: 0,
+      createCurGX: 0,
+      createCurGY: 0,
+
+      // World: 通路接続ドラッグ
+      corridorActive: false,
+      corridorStartRoom: null,
+      corridorStartGX: 0,
+      corridorStartGY: 0,
+      corridorTargetRoom: null,
+      corridorCurX: 0,
+      corridorCurY: 0,
+      corridorPlan: null, // { type: 'adjacent'|'bfs'|'blocked', ... }
+
+      // Room: 描画
+      lastTX: -1,
+      lastTY: -1,
+      rectStart: null,
+      rectEnd: null,
+      lineStart: null,
+      lineEnd: null,
+      hasMutatedDuringDrag: false
+    }
+  };
+
+  /* =========================================================
+   * DOM参照
+   * ========================================================= */
+  const canvas = document.getElementById('editorCanvas');
+  const ctx = canvas.getContext('2d');
+  const canvasWrap = document.getElementById('canvasWrap');
+
+  const elTabWorld = document.getElementById('tabWorld');
+  const elTabRoom = document.getElementById('tabRoom');
+  const elWorldToolsPanel = document.getElementById('worldToolsPanel');
+  const elRoomToolsPanel = document.getElementById('roomToolsPanel');
+  const elRoomGuideSection = document.getElementById('roomGuideSection');
+  const elEntityInspector = document.getElementById('entityInspectorSection');
+  const elWorldToolGuide = document.getElementById('worldToolGuide');
+  const elCreateToolOption = document.getElementById('createToolOption');
+
+  const elBtnUndo = document.getElementById('btnUndo');
+  const elBtnRedo = document.getElementById('btnRedo');
+  const elZoomLabel = document.getElementById('zoomLabel');
+  const elAutosaveStatus = document.getElementById('autosaveStatus');
+  const elStatusTool = document.getElementById('statusTool');
+  const elStatusMessage = document.getElementById('statusMessage');
+  const elStatusCoord = document.getElementById('statusCoord');
+  const elStatusZoom = document.getElementById('statusZoom');
+
+  const elPropForm = document.getElementById('roomPropForm');
+  const elNoRoomMsg = document.getElementById('noRoomSelectedMsg');
+  const elBtnEnterRoom = document.getElementById('btnEnterRoom');
+  const elPropName = document.getElementById('propName');
+  const elPropArea = document.getElementById('propArea');
+  const elPropAreaColor = document.getElementById('propAreaColor');
+  const elPropType = document.getElementById('propType');
+  const elPropAbility = document.getElementById('propAbility');
+  const elPropGW = document.getElementById('propGW');
+  const elPropGH = document.getElementById('propGH');
+
+  const elEntPropId = document.getElementById('entPropId');
+  const elEntPropNote = document.getElementById('entPropNote');
+  const elConnectionBadge = document.getElementById('connectionBadge');
+  const elConnectionWarnList = document.getElementById('connectionWarnList');
+  const elBtnToggleUiMode = document.getElementById('btnToggleUiMode');
+  const elSidebarLeft = document.getElementById('sidebarLeft');
+  const elSidebarRight = document.getElementById('sidebarRight');
+  const elDrawerBackdrop = document.getElementById('mobileDrawerBackdrop');
+  const elMobWorldRow = document.getElementById('mobWorldRow');
+  const elMobRoomRow = document.getElementById('mobRoomRow');
+  const elMobQuickTilesRow = document.getElementById('mobQuickTilesRow');
+  const elMobWarnBadge = document.getElementById('mobWarnBadge');
+  const elMobCurrentSwatch = document.getElementById('mobCurrentSwatch');
+  const elMobLeftBtnLabel = document.getElementById('mobLeftBtnLabel');
+  const elMobAutosaveText = document.getElementById('mobAutosaveText');
+
+  /* =========================================================
+   * ユーティリティ & 状態管理
+   * ========================================================= */
+  function setStatus(msg, isError = false) {
+    elStatusMessage.textContent = msg;
+    elStatusMessage.classList.toggle('error', isError);
+  }
+
+  function cloneData(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function createBorderedTiles(gw, gh) {
+    const cols = gw * UNIT_W;
+    const rows = gh * UNIT_H;
+    const grid = [];
+    for (let r = 0; r < rows; r++) {
+      const row = new Array(cols).fill(0);
+      for (let c = 0; c < cols; c++) {
+        if (r === 0 || r === rows - 1 || c === 0 || c === cols - 1) row[c] = 1;
+      }
+      grid.push(row);
+    }
+    return grid;
+  }
+
+  function getSelectedRoom() {
+    if (!state.map || !state.selectedRoomId) return null;
+    return state.map.rooms.find(r => r.id === state.selectedRoomId) || null;
+  }
+
+  function getAreaColor(areaName) {
+    if (!state.map.areas) state.map.areas = {};
+    if (!state.map.areas[areaName]) {
+      state.map.areas[areaName] = '#3b82f6';
+    }
+    return state.map.areas[areaName];
+  }
+
+  function saveAutosave() {
+    try {
+      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(state.map));
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      elAutosaveStatus.textContent = `自動保存: ${hh}:${mm}:${ss}`;
+      if (elMobAutosaveText) elMobAutosaveText.textContent = `自動保存: ${hh}:${mm}:${ss}`;
+    } catch (e) {
+      elAutosaveStatus.textContent = '自動保存: 不可';
+    }
+  }
+
+  function pushUndo() {
+    state.undoStack.push(cloneData(state.map));
+    if (state.undoStack.length > 60) state.undoStack.shift();
+    state.redoStack = [];
+    updateUndoRedoButtons();
+  }
+
+  function performUndo() {
+    if (state.undoStack.length === 0) return;
+    state.redoStack.push(cloneData(state.map));
+    state.map = state.undoStack.pop();
+    if (!getSelectedRoom() && state.map.rooms.length > 0) {
+      state.selectedRoomId = state.map.rooms[0].id;
+    }
+    state.selectedEntityIndex = -1;
+    recomputeConnections();
+    syncInspector();
+    updateUndoRedoButtons();
+    saveAutosave();
+    setStatus('操作を元に戻しました');
+    render();
+  }
+
+  function performRedo() {
+    if (state.redoStack.length === 0) return;
+    state.undoStack.push(cloneData(state.map));
+    state.map = state.redoStack.pop();
+    if (!getSelectedRoom() && state.map.rooms.length > 0) {
+      state.selectedRoomId = state.map.rooms[0].id;
+    }
+    state.selectedEntityIndex = -1;
+    recomputeConnections();
+    syncInspector();
+    updateUndoRedoButtons();
+    saveAutosave();
+    setStatus('操作をやり直しました');
+    render();
+  }
+
+  function updateUndoRedoButtons() {
+    elBtnUndo.disabled = state.undoStack.length === 0;
+    elBtnRedo.disabled = state.redoStack.length === 0;
+  }
+
+  function generateRoomId(prefix = 'room') {
+    let n = state.map.rooms.length + 1;
+    let id = `${prefix}_${n}`;
+    while (state.map.rooms.some(r => r.id === id)) {
+      n++;
+      id = `${prefix}_${n}`;
+    }
+    return id;
+  }
+
+  function isAreaOverlapping(gx, gy, gw, gh, ignoreId = null) {
+    for (const r of state.map.rooms) {
+      if (r.id === ignoreId) continue;
+      if (gx < r.gx + r.gw && gx + gw > r.gx && gy < r.gy + r.gh && gy + gh > r.gy) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function findRoomAtGrid(gx, gy) {
+    for (let i = state.map.rooms.length - 1; i >= 0; i--) {
+      const r = state.map.rooms[i];
+      if (gx >= r.gx && gx < r.gx + r.gw && gy >= r.gy && gy < r.gy + r.gh) return r;
+    }
+    return null;
+  }
+
+  /* =========================================================
+   * 隣接ユニット間のドア開通・閉鎖
+   * ========================================================= */
+  function openDoorBetweenUnits(roomA, unitA, roomB, unitB) {
+    const dx = unitB.gx - unitA.gx;
+    const dy = unitB.gy - unitA.gy;
+    if (Math.abs(dx) + Math.abs(dy) !== 1) return false;
+
+    if (dx === 1 || dx === -1) {
+      // 横接続: 床から高さ3タイル分 (ローカルy = 6,7,8)
+      const leftRoom = dx === 1 ? roomA : roomB;
+      const rightRoom = dx === 1 ? roomB : roomA;
+      const uY = unitA.gy;
+      const leftOffY = (uY - leftRoom.gy) * UNIT_H;
+      const rightOffY = (uY - rightRoom.gy) * UNIT_H;
+      const leftCol = leftRoom.gw * UNIT_W - 1;
+
+      for (let ly = UNIT_H - 4; ly <= UNIT_H - 2; ly++) {
+        leftRoom.tiles[leftOffY + ly][leftCol] = 4;
+        rightRoom.tiles[rightOffY + ly][0] = 4;
+      }
+      return true;
+    } else {
+      // 縦接続: 幅4タイル分 (ローカルx = 6,7,8,9) ＋ 縦移動用ONEWAY足場を補助配置
+      const topRoom = dy === 1 ? roomA : roomB;
+      const botRoom = dy === 1 ? roomB : roomA;
+      const uX = unitA.gx;
+      const topOffX = (uX - topRoom.gx) * UNIT_W;
+      const botOffX = (uX - botRoom.gx) * UNIT_W;
+      const topRow = topRoom.gh * UNIT_H - 1;
+
+      for (let lx = 6; lx <= 9; lx++) {
+        topRoom.tiles[topRow][topOffX + lx] = 4;
+        botRoom.tiles[0][botOffX + lx] = 4;
+        // 下側部屋の上部(y=2)に登り降り用のすり抜け足場（空の場合のみ）
+        if (botRoom.tiles[2][botOffX + lx] === 0) {
+          botRoom.tiles[2][botOffX + lx] = 2;
+        }
+      }
+      return true;
+    }
+  }
+
+  function closeDoorBetweenUnits(roomA, unitA, roomB, unitB) {
+    const dx = unitB.gx - unitA.gx;
+    const dy = unitB.gy - unitA.gy;
+    if (Math.abs(dx) + Math.abs(dy) !== 1) return false;
+    let changed = false;
+
+    if (dx === 1 || dx === -1) {
+      const leftRoom = dx === 1 ? roomA : roomB;
+      const rightRoom = dx === 1 ? roomB : roomA;
+      const uY = unitA.gy;
+      const leftOffY = (uY - leftRoom.gy) * UNIT_H;
+      const rightOffY = (uY - rightRoom.gy) * UNIT_H;
+      const leftCol = leftRoom.gw * UNIT_W - 1;
+
+      for (let ly = 0; ly < UNIT_H; ly++) {
+        if (leftRoom.tiles[leftOffY + ly][leftCol] === 4) {
+          leftRoom.tiles[leftOffY + ly][leftCol] = 1;
+          changed = true;
+        }
+        if (rightRoom.tiles[rightOffY + ly][0] === 4) {
+          rightRoom.tiles[rightOffY + ly][0] = 1;
+          changed = true;
+        }
+      }
+    } else {
+      const topRoom = dy === 1 ? roomA : roomB;
+      const botRoom = dy === 1 ? roomB : roomA;
+      const uX = unitA.gx;
+      const topOffX = (uX - topRoom.gx) * UNIT_W;
+      const botOffX = (uX - botRoom.gx) * UNIT_W;
+      const topRow = topRoom.gh * UNIT_H - 1;
+
+      for (let lx = 0; lx < UNIT_W; lx++) {
+        if (topRoom.tiles[topRow][topOffX + lx] === 4) {
+          topRoom.tiles[topRow][topOffX + lx] = 1;
+          changed = true;
+        }
+        if (botRoom.tiles[0][botOffX + lx] === 4) {
+          botRoom.tiles[0][botOffX + lx] = 1;
+          changed = true;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* =========================================================
+   * 初期サンプルマップ（5部屋・接続済み）
+   * ========================================================= */
+  function createSampleMap() {
+    const rStart = {
+      id: 'room_start',
+      name: 'スタート部屋',
+      area: '古代遺跡',
+      type: 'start',
+      requiredAbility: 'none',
+      gx: 0, gy: 2, gw: 1, gh: 1,
+      tiles: createBorderedTiles(1, 1),
+      entities: [{ id: 'ent_start', type: 'player_start', tx: 4, ty: 8, note: '初期スポーン' }]
+    };
+
+    const rHall = {
+      id: 'room_hall',
+      name: '通常廊下',
+      area: '古代遺跡',
+      type: 'normal',
+      requiredAbility: 'none',
+      gx: 1, gy: 2, gw: 2, gh: 1,
+      tiles: createBorderedTiles(2, 1),
+      entities: [
+        { id: 'ent_e1', type: 'enemy', tx: 10, ty: 8, note: '巡回スライム' },
+        { id: 'ent_e2', type: 'enemy', tx: 22, ty: 8, note: '巡回スライム' }
+      ]
+    };
+    for (let c = 14; c <= 17; c++) rHall.tiles[8][c] = 3; // トゲ
+    for (let c = 13; c <= 18; c++) rHall.tiles[6][c] = 2; // 足場
+
+    const rShaft = {
+      id: 'room_shaft',
+      name: '縦シャフト',
+      area: '古代遺跡',
+      type: 'normal',
+      requiredAbility: 'double_jump',
+      gx: 3, gy: 1, gw: 1, gh: 2,
+      tiles: createBorderedTiles(1, 2),
+      entities: [{ id: 'ent_item1', type: 'item', tx: 8, ty: 3, note: '二段ジャンプの遺物' }]
+    };
+    for (let r = 16; r >= 4; r -= 3) {
+      for (let c = 5; c <= 10; c++) rShaft.tiles[r][c] = 2;
+    }
+
+    const rSave = {
+      id: 'room_save',
+      name: 'セーブ部屋',
+      area: '古代遺跡',
+      type: 'save',
+      requiredAbility: 'none',
+      gx: 2, gy: 1, gw: 1, gh: 1,
+      tiles: createBorderedTiles(1, 1),
+      entities: [{ id: 'ent_save1', type: 'save_point', tx: 8, ty: 8, note: '回復＆セーブ' }]
+    };
+
+    const rBoss = {
+      id: 'room_boss',
+      name: 'ボス部屋',
+      area: '深淵の間',
+      type: 'boss',
+      requiredAbility: 'double_jump',
+      gx: 4, gy: 1, gw: 2, gh: 1,
+      tiles: createBorderedTiles(2, 1),
+      entities: [{ id: 'ent_boss1', type: 'boss', tx: 22, ty: 7, note: '遺跡の守護者' }]
+    };
+    for (let c = 6; c <= 10; c++) rBoss.tiles[6][c] = 2;
+    for (let c = 20; c <= 24; c++) rBoss.tiles[6][c] = 2;
+
+    openDoorBetweenUnits(rStart, { gx: 0, gy: 2 }, rHall,  { gx: 1, gy: 2 });
+    openDoorBetweenUnits(rHall,  { gx: 2, gy: 2 }, rShaft, { gx: 3, gy: 2 });
+    openDoorBetweenUnits(rShaft, { gx: 3, gy: 1 }, rSave,  { gx: 2, gy: 1 });
+    openDoorBetweenUnits(rShaft, { gx: 3, gy: 1 }, rBoss,  { gx: 4, gy: 1 });
+
+    return {
+      format: 'metroidvania-map-v1',
+      editorVersion: 'v0.2',
+      unitWidth: UNIT_W,
+      unitHeight: UNIT_H,
+      tileSize: TILE_SIZE,
+      jumpMetrics: { singleH: 3.5, singleD: 4.5, doubleH: 6.5, doubleD: 7.5 },
+      areas: {
+        '古代遺跡': '#3b82f6',
+        '深淵の間': '#a855f7'
+      },
+      rooms: [rStart, rHall, rShaft, rSave, rBoss]
+    };
+  }
+
+  /* =========================================================
+   * 自動接続チェック（正常接続バー＋警告リスト）
+   * ========================================================= */
+  function recomputeConnections() {
+    const warnings = [];
+    const connectedPairs = [];
+    const rooms = state.map.rooms;
+
+    for (let i = 0; i < rooms.length; i++) {
+      for (let j = i + 1; j < rooms.length; j++) {
+        const a = rooms[i];
+        const b = rooms[j];
+        if (a.gx + a.gw === b.gx) checkVerticalBoundary(a, b, warnings, connectedPairs);
+        else if (b.gx + b.gw === a.gx) checkVerticalBoundary(b, a, warnings, connectedPairs);
+        if (a.gy + a.gh === b.gy) checkHorizontalBoundary(a, b, warnings, connectedPairs);
+        else if (b.gy + b.gh === a.gy) checkHorizontalBoundary(b, a, warnings, connectedPairs);
+      }
+    }
+
+    // 行き止まりドアチェック
+    rooms.forEach(r => {
+      const cols = r.gw * UNIT_W;
+      const rows = r.gh * UNIT_H;
+      for (let uy = 0; uy < r.gh; uy++) {
+        if (!findRoomAtGrid(r.gx - 1, r.gy + uy) && hasDoorInSlice(r, 0, uy * UNIT_H, 0, (uy + 1) * UNIT_H - 1)) {
+          warnings.push({ roomId: r.id, wx: r.gx, wy: r.gy + uy + 0.5, label: `「${r.name}」の左辺に行き止まりドア` });
+        }
+        if (!findRoomAtGrid(r.gx + r.gw, r.gy + uy) && hasDoorInSlice(r, cols - 1, uy * UNIT_H, cols - 1, (uy + 1) * UNIT_H - 1)) {
+          warnings.push({ roomId: r.id, wx: r.gx + r.gw, wy: r.gy + uy + 0.5, label: `「${r.name}」の右辺に行き止まりドア` });
+        }
+      }
+      for (let ux = 0; ux < r.gw; ux++) {
+        if (!findRoomAtGrid(r.gx + ux, r.gy - 1) && hasDoorInSlice(r, ux * UNIT_W, 0, (ux + 1) * UNIT_W - 1, 0)) {
+          warnings.push({ roomId: r.id, wx: r.gx + ux + 0.5, wy: r.gy, label: `「${r.name}」の上辺に行き止まりドア` });
+        }
+        if (!findRoomAtGrid(r.gx + ux, r.gy + r.gh) && hasDoorInSlice(r, ux * UNIT_W, rows - 1, (ux + 1) * UNIT_W - 1, rows - 1)) {
+          warnings.push({ roomId: r.id, wx: r.gx + ux + 0.5, wy: r.gy + r.gh, label: `「${r.name}」の下辺に行き止まりドア` });
+        }
+      }
+    });
+
+    state.connectionWarnings = warnings;
+    state.connectedPairs = connectedPairs;
+    renderWarningsUI();
+  }
+
+  function hasDoorInSlice(room, c0, r0, c1, r1) {
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) {
+        if (room.tiles[r][c] === 4) return true;
+      }
+    }
+    return false;
+  }
+
+  function checkVerticalBoundary(leftR, rightR, warnings, connectedPairs) {
+    const y0 = Math.max(leftR.gy, rightR.gy);
+    const y1 = Math.min(leftR.gy + leftR.gh, rightR.gy + rightR.gh);
+    if (y0 >= y1) return;
+    const leftCol = leftR.gw * UNIT_W - 1;
+
+    for (let uy = y0; uy < y1; uy++) {
+      let matched = 0, mismatched = 0;
+      for (let ly = 0; ly < UNIT_H; ly++) {
+        const lt = leftR.tiles[(uy - leftR.gy) * UNIT_H + ly][leftCol] === 4;
+        const rt = rightR.tiles[(uy - rightR.gy) * UNIT_H + ly][0] === 4;
+        if (lt && rt) matched++;
+        else if (lt !== rt) mismatched++;
+      }
+      if (mismatched > 0) {
+        warnings.push({
+          roomId: leftR.id,
+          wx: rightR.gx,
+          wy: uy + 0.5,
+          label: `「${leftR.name}」⇔「${rightR.name}」左右ドア不一致 (${mismatched}マス)`
+        });
+      } else if (matched > 0) {
+        connectedPairs.push({
+          roomA: leftR, unitA: { gx: rightR.gx - 1, gy: uy },
+          roomB: rightR, unitB: { gx: rightR.gx, gy: uy },
+          orientation: 'v',
+          wx: rightR.gx,
+          wy: uy + 0.5
+        });
+      }
+    }
+  }
+
+  function checkHorizontalBoundary(topR, botR, warnings, connectedPairs) {
+    const x0 = Math.max(topR.gx, botR.gx);
+    const x1 = Math.min(topR.gx + topR.gw, botR.gx + botR.gw);
+    if (x0 >= x1) return;
+    const topRow = topR.gh * UNIT_H - 1;
+
+    for (let ux = x0; ux < x1; ux++) {
+      let matched = 0, mismatched = 0;
+      for (let lx = 0; lx < UNIT_W; lx++) {
+        const tt = topR.tiles[topRow][(ux - topR.gx) * UNIT_W + lx] === 4;
+        const bt = botR.tiles[0][(ux - botR.gx) * UNIT_W + lx] === 4;
+        if (tt && bt) matched++;
+        else if (tt !== bt) mismatched++;
+      }
+      if (mismatched > 0) {
+        warnings.push({
+          roomId: topR.id,
+          wx: ux + 0.5,
+          wy: botR.gy,
+          label: `「${topR.name}」⇔「${botR.name}」上下ドア不一致 (${mismatched}マス)`
+        });
+      } else if (matched > 0) {
+        connectedPairs.push({
+          roomA: topR, unitA: { gx: ux, gy: botR.gy - 1 },
+          roomB: botR, unitB: { gx: ux, gy: botR.gy },
+          orientation: 'h',
+          wx: ux + 0.5,
+          wy: botR.gy
+        });
+      }
+    }
+  }
+
+  function renderWarningsUI() {
+    const warns = state.connectionWarnings;
+    if (warns.length === 0) {
+      elConnectionBadge.className = 'badge-ok';
+      elConnectionBadge.textContent = '正常';
+      if (elMobWarnBadge) elMobWarnBadge.style.display = 'none';
+      elConnectionWarnList.innerHTML = '<div style="font-size:11px;color:var(--text-muted);">接続のズレや行き止まりはありません。</div>';
+    } else {
+      elConnectionBadge.className = 'badge-warn';
+      elConnectionBadge.textContent = `${warns.length}件`;
+      if (elMobWarnBadge) {
+        elMobWarnBadge.style.display = 'inline-flex';
+        elMobWarnBadge.textContent = String(warns.length);
+      }
+      elConnectionWarnList.innerHTML = '';
+      warns.forEach(w => {
+        const div = document.createElement('div');
+        div.className = 'warn-item';
+        div.textContent = '✕ ' + w.label;
+        div.addEventListener('click', () => {
+          state.selectedRoomId = w.roomId;
+          syncInspector();
+          if (state.mode === 'world') focusRoomInWorld(w.roomId);
+          render();
+        });
+        elConnectionWarnList.appendChild(div);
+      });
+    }
+  }
+
+  /* =========================================================
+   * [2] 大部屋作成 & [3] 通路接続（BFS探索・自動生成）
+   * ========================================================= */
+  function getCreateRoomRect() {
+    const p = state.pointer;
+    let x0 = Math.min(p.createStartGX, p.createCurGX);
+    let y0 = Math.min(p.createStartGY, p.createCurGY);
+    let x1 = Math.max(p.createStartGX, p.createCurGX);
+    let y1 = Math.max(p.createStartGY, p.createCurGY);
+
+    if (x1 - x0 + 1 > MAX_UNIT_SPAN) {
+      if (p.createCurGX >= p.createStartGX) x1 = x0 + MAX_UNIT_SPAN - 1;
+      else x0 = x1 - MAX_UNIT_SPAN + 1;
+    }
+    if (y1 - y0 + 1 > MAX_UNIT_SPAN) {
+      if (p.createCurGY >= p.createStartGY) y1 = y0 + MAX_UNIT_SPAN - 1;
+      else y0 = y1 - MAX_UNIT_SPAN + 1;
+    }
+    const gw = x1 - x0 + 1;
+    const gh = y1 - y0 + 1;
+    return { gx: x0, gy: y0, gw, gh, overlap: isAreaOverlapping(x0, y0, gw, gh) };
+  }
+
+  function computeCorridorPlan(roomA, roomB, startGX, startGY, endGX, endGY) {
+    // 1. 隣接チェック（重なっている境界ユニット一覧を取得）
+    const adjPairs = [];
+    if (roomA.gx + roomA.gw === roomB.gx || roomB.gx + roomB.gw === roomA.gx) {
+      const y0 = Math.max(roomA.gy, roomB.gy);
+      const y1 = Math.min(roomA.gy + roomA.gh, roomB.gy + roomB.gh);
+      const isALeft = roomA.gx + roomA.gw === roomB.gx;
+      for (let uy = y0; uy < y1; uy++) {
+        adjPairs.push({
+          unitA: { gx: isALeft ? roomA.gx + roomA.gw - 1 : roomA.gx, gy: uy },
+          unitB: { gx: isALeft ? roomB.gx : roomB.gx + roomB.gw - 1, gy: uy }
+        });
+      }
+    }
+    if (roomA.gy + roomA.gh === roomB.gy || roomB.gy + roomB.gh === roomA.gy) {
+      const x0 = Math.max(roomA.gx, roomB.gx);
+      const x1 = Math.min(roomA.gx + roomA.gw, roomB.gx + roomB.gw);
+      const isATop = roomA.gy + roomA.gh === roomB.gy;
+      for (let ux = x0; ux < x1; ux++) {
+        adjPairs.push({
+          unitA: { gx: ux, gy: isATop ? roomA.gy + roomA.gh - 1 : roomA.gy },
+          unitB: { gx: ux, gy: isATop ? roomB.gy : roomB.gy + roomB.gh - 1 }
+        });
+      }
+    }
+
+    if (adjPairs.length > 0) {
+      // ドラッグ中点に最も近い境界ユニットを選ぶ
+      const midX = (startGX + endGX) / 2;
+      const midY = (startGY + endGY) / 2;
+      let best = adjPairs[0];
+      let bestDist = Infinity;
+      adjPairs.forEach(pair => {
+        const px = (pair.unitA.gx + pair.unitB.gx) / 2;
+        const py = (pair.unitA.gy + pair.unitB.gy) / 2;
+        const d = Math.hypot(px - midX, py - midY);
+        if (d < bestDist) { bestDist = d; best = pair; }
+      });
+      return { type: 'adjacent', unitA: best.unitA, unitB: best.unitB };
+    }
+
+    // 2. 離れている2部屋：空きマスのみを通る最短直交経路（BFS）
+    let minX = Math.min(roomA.gx, roomB.gx);
+    let maxX = Math.max(roomA.gx + roomA.gw, roomB.gx + roomB.gw);
+    let minY = Math.min(roomA.gy, roomB.gy);
+    let maxY = Math.max(roomA.gy + roomA.gh, roomB.gy + roomB.gh);
+    state.map.rooms.forEach(r => {
+      minX = Math.min(minX, r.gx);
+      maxX = Math.max(maxX, r.gx + r.gw);
+      minY = Math.min(minY, r.gy);
+      maxY = Math.max(maxY, r.gy + r.gh);
+    });
+    const pad = 6;
+    minX -= pad; maxX += pad; minY -= pad; maxY += pad;
+
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const key = (x, y) => `${x},${y}`;
+
+    // ゴール候補（roomBに隣接する空きマス）
+    const goalMap = new Map();
+    for (let gy = roomB.gy; gy < roomB.gy + roomB.gh; gy++) {
+      for (let gx = roomB.gx; gx < roomB.gx + roomB.gw; gx++) {
+        for (const [dx, dy] of dirs) {
+          const nx = gx + dx, ny = gy + dy;
+          if (!findRoomAtGrid(nx, ny)) {
+            const k = key(nx, ny);
+            if (!goalMap.has(k)) goalMap.set(k, { gx, gy });
+          }
+        }
+      }
+    }
+
+    // スタート候補（roomAに隣接する空きマス）
+    const queue = [];
+    const visited = new Map(); // k -> { gx, gy, prev, fromUnitA }
+    for (let gy = roomA.gy; gy < roomA.gy + roomA.gh; gy++) {
+      for (let gx = roomA.gx; gx < roomA.gx + roomA.gw; gx++) {
+        for (const [dx, dy] of dirs) {
+          const nx = gx + dx, ny = gy + dy;
+          if (!findRoomAtGrid(nx, ny)) {
+            const k = key(nx, ny);
+            if (!visited.has(k)) {
+              const node = { gx: nx, gy: ny, prev: null, fromUnitA: { gx, gy } };
+              visited.set(k, node);
+              queue.push(node);
+            }
+          }
+        }
+      }
+    }
+
+    let foundNode = null;
+    let head = 0;
+    while (head < queue.length) {
+      const cur = queue[head++];
+      const ck = key(cur.gx, cur.gy);
+      if (goalMap.has(ck)) {
+        foundNode = cur;
+        break;
+      }
+      for (const [dx, dy] of dirs) {
+        const nx = cur.gx + dx, ny = cur.gy + dy;
+        if (nx < minX || nx > maxX || ny < minY || ny > maxY) continue;
+        const nk = key(nx, ny);
+        if (visited.has(nk)) continue;
+        if (findRoomAtGrid(nx, ny)) continue;
+        const nextNode = { gx: nx, gy: ny, prev: cur, fromUnitA: cur.fromUnitA };
+        visited.set(nk, nextNode);
+        queue.push(nextNode);
+      }
+    }
+
+    if (!foundNode) {
+      return { type: 'blocked' };
+    }
+
+    const path = [];
+    let cur = foundNode;
+    while (cur) {
+      path.push({ gx: cur.gx, gy: cur.gy });
+      cur = cur.prev;
+    }
+    path.reverse();
+    const toUnitB = goalMap.get(key(foundNode.gx, foundNode.gy));
+    return { type: 'bfs', path, unitA: foundNode.fromUnitA, unitB: toUnitB };
+  }
+
+  function splitPathIntoStraightSegments(path) {
+    if (path.length === 0) return [];
+    const segments = [];
+    let current = [path[0]];
+    let dir = null;
+    for (let i = 1; i < path.length; i++) {
+      const prev = current[current.length - 1];
+      const cell = path[i];
+      const stepDir = cell.gy === prev.gy ? 'h' : 'v';
+      if ((dir === null || dir === stepDir) && current.length < MAX_UNIT_SPAN) {
+        dir = stepDir;
+        current.push(cell);
+      } else {
+        segments.push(current);
+        current = [cell];
+        dir = null;
+      }
+    }
+    segments.push(current);
+    return segments;
+  }
+
+  function commitCorridorPlan(roomA, roomB, plan) {
+    if (!plan || plan.type === 'blocked') {
+      setStatus('空きマス経路が見つかりません', true);
+      return;
+    }
+
+    pushUndo();
+    if (plan.type === 'adjacent') {
+      openDoorBetweenUnits(roomA, plan.unitA, roomB, plan.unitB);
+      recomputeConnections();
+      saveAutosave();
+      setStatus(`「${roomA.name}」と「${roomB.name}」の隣接通路を開通しました`);
+      return;
+    }
+
+    // 離れている2部屋：直線区間ごとに通路部屋を自動生成
+    const segments = splitPathIntoStraightSegments(plan.path);
+    const created = [];
+    let cNum = state.map.rooms.filter(r => r.name.startsWith('通路')).length + 1;
+
+    segments.forEach(seg => {
+      const xs = seg.map(c => c.gx);
+      const ys = seg.map(c => c.gy);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const gw = maxX - minX + 1;
+      const gh = maxY - minY + 1;
+
+      const cRoom = {
+        id: generateRoomId('corridor'),
+        name: `通路 ${cNum++}`,
+        area: roomA.area || '未設定エリア',
+        type: 'normal',
+        requiredAbility: 'none',
+        gx: minX, gy: minY, gw, gh,
+        tiles: createBorderedTiles(gw, gh),
+        entities: []
+      };
+
+      // 縦通路には3タイル間隔でONEWAY足場を自動配置
+      if (gh > 1 && gw === 1) {
+        const totalRows = gh * UNIT_H;
+        for (let r = totalRows - 4; r >= 3; r -= 3) {
+          for (let c = 5; c <= 10; c++) cRoom.tiles[r][c] = 2;
+        }
+      }
+      state.map.rooms.push(cRoom);
+      created.push({ room: cRoom, firstUnit: seg[0], lastUnit: seg[seg.length - 1] });
+    });
+
+    openDoorBetweenUnits(roomA, plan.unitA, created[0].room, created[0].firstUnit);
+    for (let i = 0; i < created.length - 1; i++) {
+      openDoorBetweenUnits(created[i].room, created[i].lastUnit, created[i + 1].room, created[i + 1].firstUnit);
+    }
+    const last = created[created.length - 1];
+    openDoorBetweenUnits(last.room, last.lastUnit, roomB, plan.unitB);
+
+    recomputeConnections();
+    syncInspector();
+    saveAutosave();
+    setStatus(`通路部屋を${created.length}個生成して「${roomA.name}」と「${roomB.name}」を接続しました`);
+  }
+
+  function findConnectedMarkerAtScreen(sx, sy) {
+    const cam = state.cameras.world;
+    const cw = WORLD_CELL_W * cam.zoom;
+    const ch = WORLD_CELL_H * cam.zoom;
+    for (const pair of state.connectedPairs) {
+      const mx = cam.x + pair.wx * cw;
+      const my = cam.y + pair.wy * ch;
+      if (Math.hypot(sx - mx, sy - my) <= 16) return pair;
+    }
+    return null;
+  }
+
+  /* =========================================================
+   * 部屋サイズ変更・追加・複製・削除
+   * ========================================================= */
+  function resizeRoom(room, newGW, newGH) {
+    newGW = Math.max(1, Math.min(MAX_UNIT_SPAN, newGW));
+    newGH = Math.max(1, Math.min(MAX_UNIT_SPAN, newGH));
+    if (room.gw === newGW && room.gh === newGH) return;
+
+    if (isAreaOverlapping(room.gx, room.gy, newGW, newGH, room.id)) {
+      setStatus('既存部屋と重なるためサイズ変更できません', true);
+      elPropGW.value = room.gw;
+      elPropGH.value = room.gh;
+      return;
+    }
+
+    pushUndo();
+    const nextTiles = createBorderedTiles(newGW, newGH);
+    const oldRows = room.gh * UNIT_H;
+    const oldCols = room.gw * UNIT_W;
+    const newRows = newGH * UNIT_H;
+    const newCols = newGW * UNIT_W;
+
+    // 内部タイルを極力保持
+    for (let r = 1; r < Math.min(oldRows - 1, newRows - 1); r++) {
+      for (let c = 1; c < Math.min(oldCols - 1, newCols - 1); c++) {
+        nextTiles[r][c] = room.tiles[r][c];
+      }
+    }
+    // 変わらない外周のドアも保持
+    for (let r = 0; r < Math.min(oldRows, newRows); r++) {
+      if (room.tiles[r][0] === 4) nextTiles[r][0] = 4;
+      if (oldCols === newCols && room.tiles[r][oldCols - 1] === 4) nextTiles[r][newCols - 1] = 4;
+    }
+    for (let c = 0; c < Math.min(oldCols, newCols); c++) {
+      if (room.tiles[0][c] === 4) nextTiles[0][c] = 4;
+      if (oldRows === newRows && room.tiles[oldRows - 1][c] === 4) nextTiles[newRows - 1][c] = 4;
+    }
+
+    room.gw = newGW;
+    room.gh = newGH;
+    room.tiles = nextTiles;
+    room.entities = room.entities.filter(e => e.tx < newCols && e.ty < newRows);
+    recomputeConnections();
+    syncInspector();
+    saveAutosave();
+    setStatus(`部屋サイズを ${newGW}×${newGH} に変更しました`);
+    render();
+  }
+
+  function addRoom1x1() {
+    for (let gy = 0; gy < 15; gy++) {
+      for (let gx = 0; gx < 15; gx++) {
+        if (!isAreaOverlapping(gx, gy, 1, 1)) {
+          pushUndo();
+          const room = {
+            id: generateRoomId('room'),
+            name: `新規部屋 ${state.map.rooms.length + 1}`,
+            area: '古代遺跡',
+            type: 'normal',
+            requiredAbility: 'none',
+            gx, gy, gw: 1, gh: 1,
+            tiles: createBorderedTiles(1, 1),
+            entities: []
+          };
+          state.map.rooms.push(room);
+          state.selectedRoomId = room.id;
+          recomputeConnections();
+          syncInspector();
+          saveAutosave();
+          setStatus(`1×1部屋「${room.name}」を追加しました`);
+          render();
+          return;
+        }
+      }
+    }
+  }
+
+  function duplicateSelectedRoom() {
+    const src = getSelectedRoom();
+    if (!src) return;
+    let targetGX = src.gx + src.gw;
+    let targetGY = src.gy;
+    if (isAreaOverlapping(targetGX, targetGY, src.gw, src.gh)) {
+      let found = false;
+      for (let r = 1; r <= 12 && !found; r++) {
+        for (let dy = -r; dy <= r && !found; dy++) {
+          for (let dx = -r; dx <= r && !found; dx++) {
+            if (!isAreaOverlapping(src.gx + dx, src.gy + dy, src.gw, src.gh)) {
+              targetGX = src.gx + dx;
+              targetGY = src.gy + dy;
+              found = true;
+            }
+          }
+        }
+      }
+    }
+    pushUndo();
+    const copy = cloneData(src);
+    copy.id = generateRoomId('room');
+    copy.name = `${src.name} (複製)`;
+    copy.gx = targetGX;
+    copy.gy = targetGY;
+    state.map.rooms.push(copy);
+    state.selectedRoomId = copy.id;
+    recomputeConnections();
+    syncInspector();
+    saveAutosave();
+    setStatus(`部屋「${copy.name}」を複製しました`);
+    render();
+  }
+
+  function deleteSelectedRoom() {
+    const r = getSelectedRoom();
+    if (!r) return;
+    pushUndo();
+    state.map.rooms = state.map.rooms.filter(x => x.id !== r.id);
+    state.selectedRoomId = state.map.rooms.length > 0 ? state.map.rooms[0].id : null;
+    if (state.mode === 'room' && !state.selectedRoomId) setMode('world');
+    recomputeConnections();
+    syncInspector();
+    saveAutosave();
+    setStatus(`部屋「${r.name}」を削除しました（Ctrl+Zで復元可能）`);
+    render();
+  }
+
+  /* =========================================================
+   * UI構築・同期
+   * ========================================================= */
+  function buildPalettes() {
+    const tileList = document.getElementById('tilePaletteList');
+    tileList.innerHTML = '';
+    TILES.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'palette-item' + (state.selectedTileId === t.id ? ' active' : '');
+      div.dataset.tileId = t.id;
+      div.innerHTML = `<span class="swatch" style="background:${t.color};">${t.short}</span><span class="palette-label">${t.name}</span>`;
+      div.addEventListener('click', () => {
+        state.selectedTileId = t.id;
+        if (state.roomTool === 'entity' || state.roomTool === 'eraser') setRoomTool('line');
+        updatePaletteHighlight();
+        syncMobileBar();
+        if (state.uiMode === 'mobile') openMobileDrawer(null);
+      });
+      tileList.appendChild(div);
+    });
+
+    const entList = document.getElementById('entityPaletteList');
+    entList.innerHTML = '';
+    ENTITIES.forEach(e => {
+      const div = document.createElement('div');
+      div.className = 'palette-item' + (state.selectedEntityType === e.type ? ' active' : '');
+      div.dataset.entityType = e.type;
+      div.innerHTML = `<span class="swatch" style="background:${e.color};color:#0f141c;">${e.icon}</span><span class="palette-label">${e.name}</span>`;
+      div.addEventListener('click', () => {
+        state.selectedEntityType = e.type;
+        setRoomTool('entity');
+        updatePaletteHighlight();
+        syncMobileBar();
+        if (state.uiMode === 'mobile') openMobileDrawer(null);
+      });
+      entList.appendChild(div);
+    });
+  }
+
+  function updatePaletteHighlight() {
+    document.querySelectorAll('#tilePaletteList .palette-item').forEach(el => {
+      el.classList.toggle('active', Number(el.dataset.tileId) === state.selectedTileId);
+    });
+    document.querySelectorAll('#entityPaletteList .palette-item').forEach(el => {
+      el.classList.toggle('active', el.dataset.entityType === state.selectedEntityType);
+    });
+  }
+
+  function syncInspector() {
+    const r = getSelectedRoom();
+    if (!r) {
+      elPropForm.style.display = 'none';
+      elNoRoomMsg.style.display = 'block';
+      elBtnEnterRoom.style.display = 'none';
+      elEntityInspector.style.display = 'none';
+      return;
+    }
+    elPropForm.style.display = 'block';
+    elNoRoomMsg.style.display = 'none';
+    elBtnEnterRoom.style.display = state.mode === 'world' ? 'inline-flex' : 'none';
+
+    elPropName.value = r.name;
+    elPropArea.value = r.area || '';
+    elPropAreaColor.value = getAreaColor(r.area || '未設定エリア');
+    elPropType.value = r.type || 'normal';
+    elPropAbility.value = r.requiredAbility || 'none';
+    elPropGW.value = r.gw;
+    elPropGH.value = r.gh;
+
+    // 選択エンティティ表示
+    if (state.mode === 'room' && state.selectedEntityIndex >= 0 && r.entities[state.selectedEntityIndex]) {
+      const ent = r.entities[state.selectedEntityIndex];
+      elEntityInspector.style.display = 'block';
+      elEntPropId.value = ent.id || '';
+      elEntPropNote.value = ent.note || '';
+    } else {
+      elEntityInspector.style.display = 'none';
+    }
+
+    // ジャンプ設定同期
+    const jm = state.map.jumpMetrics || { singleH: 3.5, singleD: 4.5, doubleH: 6.5, doubleD: 7.5 };
+    document.getElementById('inpJumpSingleH').value = jm.singleH;
+    document.getElementById('inpJumpSingleD').value = jm.singleD;
+    document.getElementById('inpJumpDoubleH').value = jm.doubleH;
+    document.getElementById('inpJumpDoubleD').value = jm.doubleD;
+  }
+
+  function setMode(newMode) {
+    if (newMode === 'room' && !getSelectedRoom()) {
+      if (state.map.rooms.length > 0) state.selectedRoomId = state.map.rooms[0].id;
+      else {
+        setStatus('編集する部屋がありません', true);
+        return;
+      }
+    }
+    state.mode = newMode;
+    state.selectedEntityIndex = -1;
+    elTabWorld.classList.toggle('active', newMode === 'world');
+    elTabRoom.classList.toggle('active', newMode === 'room');
+    elWorldToolsPanel.style.display = newMode === 'world' ? 'block' : 'none';
+    elRoomToolsPanel.style.display = newMode === 'room' ? 'block' : 'none';
+    elRoomGuideSection.style.display = newMode === 'room' ? 'block' : 'none';
+
+    if (newMode === 'room') centerRoomCamera();
+    updateToolStatusLabel();
+    updateZoomLabel();
+    openMobileDrawer(null);
+    syncInspector();
+    syncMobileBar();
+    render();
+  }
+
+  function setWorldTool(tool) {
+    state.worldTool = tool;
+    document.querySelectorAll('[data-world-tool]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.worldTool === tool);
+    });
+    elWorldToolGuide.innerHTML = WORLD_TOOL_GUIDES[tool] || '';
+    elCreateToolOption.style.display = tool === 'create' ? 'block' : 'none';
+    updateToolStatusLabel();
+    syncMobileBar();
+    render();
+  }
+
+  function setRoomTool(tool) {
+    state.roomTool = tool;
+    document.querySelectorAll('[data-room-tool]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.roomTool === tool);
+    });
+    updateToolStatusLabel();
+    syncMobileBar();
+  }
+
+  function updateToolStatusLabel() {
+    if (state.mode === 'world') {
+      const names = { select: '[選択・移動]', create: '[大部屋作成]', corridor: '[通路接続]' };
+      elStatusTool.textContent = names[state.worldTool] || '';
+    } else {
+      const names = { line: '[直線]', pen: '[ペン]', rect: '[矩形塗り]', fill: '[塗りつぶし]', eraser: '[消しゴム]', entity: '[エンティティ]' };
+      elStatusTool.textContent = names[state.roomTool] || '';
+    }
+  }
+
+  function updateZoomLabel() {
+    const pct = `${Math.round(state.cameras[state.mode].zoom * 100)}%`;
+    elZoomLabel.textContent = pct;
+    elStatusZoom.textContent = pct;
+  }
+
+  function fitWorldCamera() {
+    const rooms = state.map.rooms;
+    if (rooms.length === 0) {
+      state.cameras.world = { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2, zoom: 1 };
+    } else {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      rooms.forEach(r => {
+        minX = Math.min(minX, r.gx);
+        minY = Math.min(minY, r.gy);
+        maxX = Math.max(maxX, r.gx + r.gw);
+        maxY = Math.max(maxY, r.gy + r.gh);
+      });
+      const bw = Math.max(1, maxX - minX) * WORLD_CELL_W;
+      const bh = Math.max(1, maxY - minY) * WORLD_CELL_H;
+      const pad = 100;
+      const zoom = Math.max(0.35, Math.min(1.4, Math.min((canvas.clientWidth - pad) / bw, (canvas.clientHeight - pad) / bh)));
+      state.cameras.world.zoom = zoom;
+      state.cameras.world.x = canvas.clientWidth / 2 - ((minX + maxX) / 2) * WORLD_CELL_W * zoom;
+      state.cameras.world.y = canvas.clientHeight / 2 - ((minY + maxY) / 2) * WORLD_CELL_H * zoom;
+    }
+    updateZoomLabel();
+    render();
+  }
+
+  function getCanvasSize() {
+    const rect = canvasWrap.getBoundingClientRect();
+    return {
+      w: Math.max(1, rect.width || canvas.clientWidth || window.innerWidth),
+      h: Math.max(1, rect.height || canvas.clientHeight || window.innerHeight)
+    };
+  }
+
+  function focusRoomInWorld(roomId) {
+    const r = state.map.rooms.find(x => x.id === roomId);
+    if (!r) return;
+    const cam = state.cameras.world;
+    const { w, h } = getCanvasSize();
+    cam.x = w / 2 - (r.gx + r.gw / 2) * WORLD_CELL_W * cam.zoom;
+    cam.y = h / 2 - (r.gy + r.gh / 2) * WORLD_CELL_H * cam.zoom;
+  }
+
+  function centerRoomCamera() {
+    const r = getSelectedRoom();
+    if (!r) return;
+    const rw = r.gw * UNIT_W * ROOM_BASE_TILE;
+    const rh = r.gh * UNIT_H * ROOM_BASE_TILE;
+    const pad = 80;
+    const zoom = Math.max(0.4, Math.min(1.6, Math.min((canvas.clientWidth - pad) / rw, (canvas.clientHeight - pad) / rh)));
+    state.cameras.room.zoom = zoom;
+    state.cameras.room.x = (canvas.clientWidth - rw * zoom) / 2;
+    state.cameras.room.y = (canvas.clientHeight - rh * zoom) / 2;
+    updateZoomLabel();
+  }
+
+  /* =========================================================
+   * Canvas 描画（静的な色・線・テキストのみ）
+   * ========================================================= */
+  function detectInitialUiMode() {
+    try {
+      const saved = localStorage.getItem(UI_MODE_KEY);
+      if (saved === 'mobile' || saved === 'desktop') return saved;
+    } catch (e) {}
+    return window.innerWidth <= 820 ? 'mobile' : 'desktop';
+  }
+
+  function findStartRoom() {
+    if (!state.map || state.map.rooms.length === 0) return null;
+    const withPlayerStart = state.map.rooms.find(r => Array.isArray(r.entities) && r.entities.some(e => e.type === 'player_start'));
+    if (withPlayerStart) return withPlayerStart;
+    const withStartType = state.map.rooms.find(r => r.type === 'start');
+    if (withStartType) return withStartType;
+    return state.map.rooms[0];
+  }
+
+  function centerStartRoomInWorld() {
+    const startRoom = findStartRoom();
+    if (!startRoom) {
+      fitWorldCamera();
+      return;
+    }
+    state.cameras.world.zoom = state.uiMode === 'mobile' ? 0.85 : 1.0;
+    focusRoomInWorld(startRoom.id);
+    updateZoomLabel();
+    render();
+  }
+
+  let initialCenterUntil = 0;
+
+  function applyUiMode(mode, persist = false, focusStart = false) {
+    state.uiMode = mode === 'mobile' ? 'mobile' : 'desktop';
+    document.body.classList.toggle('ui-mobile', state.uiMode === 'mobile');
+    document.body.classList.toggle('ui-desktop', state.uiMode === 'desktop');
+    elBtnToggleUiMode.innerHTML = state.uiMode === 'mobile' ? '💻<span class="desktop-only"> PC UI</span>' : '📱<span class="desktop-only"> スマホUI</span>';
+    if (state.uiMode !== 'mobile') openMobileDrawer(null);
+    if (persist) {
+      try { localStorage.setItem(UI_MODE_KEY, state.uiMode); } catch (e) {}
+    }
+    syncMobileBar();
+    if (focusStart) {
+      initialCenterUntil = performance.now() + 1200;
+    }
+    const recenter = () => {
+      resizeCanvas();
+      if (state.mode === 'world') {
+        if (focusStart) centerStartRoomInWorld();
+        else fitWorldCamera();
+      } else {
+        centerRoomCamera();
+      }
+    };
+    requestAnimationFrame(() => requestAnimationFrame(recenter));
+    if (focusStart) {
+      setTimeout(recenter, 120);
+      setTimeout(recenter, 380);
+    }
+  }
+
+  function openMobileDrawer(which) {
+    state.mobileDrawer = which;
+    elSidebarLeft.classList.toggle('drawer-open', which === 'left');
+    elSidebarRight.classList.toggle('drawer-open', which === 'right');
+    elDrawerBackdrop.classList.toggle('open', which === 'left' || which === 'right');
+  }
+
+  function syncMobileBar() {
+    if (!elMobWorldRow) return;
+    elMobWorldRow.style.display = state.mode === 'world' ? 'flex' : 'none';
+    elMobRoomRow.style.display = state.mode === 'room' ? 'flex' : 'none';
+    if (elMobQuickTilesRow) elMobQuickTilesRow.style.display = state.mode === 'room' ? 'flex' : 'none';
+    document.querySelectorAll('[data-mob-tile]').forEach(btn => {
+      const isTileTool = state.roomTool !== 'entity' && state.roomTool !== 'eraser';
+      btn.classList.toggle('active', isTileTool && Number(btn.dataset.mobTile) === state.selectedTileId);
+    });
+    document.querySelectorAll('[data-mob-world-tool]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mobWorldTool === state.worldTool);
+    });
+    document.querySelectorAll('[data-mob-room-tool]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mobRoomTool === state.roomTool);
+    });
+    if (state.mode === 'room') {
+      if (state.roomTool === 'entity') {
+        const ent = ENTITIES.find(e => e.type === state.selectedEntityType) || ENTITIES[0];
+        elMobCurrentSwatch.style.display = 'inline-block';
+        elMobCurrentSwatch.style.background = ent.color;
+        elMobLeftBtnLabel.textContent = ent.name.split(' ')[0];
+      } else {
+        const tile = TILES.find(t => t.id === state.selectedTileId) || TILES[1];
+        elMobCurrentSwatch.style.display = 'inline-block';
+        elMobCurrentSwatch.style.background = tile.color;
+        elMobLeftBtnLabel.textContent = tile.name.split(' ')[0];
+      }
+    } else {
+      elMobCurrentSwatch.style.display = 'none';
+      elMobLeftBtnLabel.textContent = 'ツール・操作';
+    }
+  }
+
+  function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvasWrap.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    render();
+  }
+
+  function render() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0b1017';
+    ctx.fillRect(0, 0, w, h);
+
+    if (state.mode === 'world') renderWorldView(w, h);
+    else renderRoomView(w, h);
+  }
+
+  function renderWorldView(w, h) {
+    const cam = state.cameras.world;
+    const cw = WORLD_CELL_W * cam.zoom;
+    const ch = WORLD_CELL_H * cam.zoom;
+
+    // 背景グリッド
+    const startCol = Math.floor(-cam.x / cw) - 1;
+    const endCol = Math.ceil((w - cam.x) / cw) + 1;
+    const startRow = Math.floor(-cam.y / ch) - 1;
+    const endRow = Math.ceil((h - cam.y) / ch) + 1;
+
+    ctx.strokeStyle = '#18212f';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let c = startCol; c <= endCol; c++) {
+      const sx = cam.x + c * cw;
+      ctx.moveTo(sx, 0); ctx.lineTo(sx, h);
+    }
+    for (let r = startRow; r <= endRow; r++) {
+      const sy = cam.y + r * ch;
+      ctx.moveTo(0, sy); ctx.lineTo(w, sy);
+    }
+    ctx.stroke();
+
+    // 部屋描画
+    state.map.rooms.forEach(room => {
+      const rx = cam.x + room.gx * cw;
+      const ry = cam.y + room.gy * ch;
+      const rw = room.gw * cw;
+      const rh = room.gh * ch;
+      const st = ROOM_TYPE_COLORS[room.type] || ROOM_TYPE_COLORS.normal;
+      const areaColor = getAreaColor(room.area || '未設定エリア');
+      const isSel = room.id === state.selectedRoomId;
+
+      ctx.fillStyle = st.fill;
+      ctx.fillRect(rx + 2, ry + 2, rw - 4, rh - 4);
+
+      // 内部地形ミニプレビュー
+      drawWorldMiniTiles(room, rx + 2, ry + 2, rw - 4, rh - 4);
+
+      // 上部エリアカラーバー
+      ctx.fillStyle = areaColor;
+      ctx.fillRect(rx + 2, ry + 2, rw - 4, Math.max(3, 4 * cam.zoom));
+
+      // 選択中の薄いイエローオーバーレイ
+      if (isSel) {
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
+        ctx.fillRect(rx + 2, ry + 2, rw - 4, rh - 4);
+      }
+
+      // 枠線（非選択時は部屋タイプ色）
+      ctx.strokeStyle = st.stroke;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(rx + 2, ry + 2, rw - 4, rh - 4);
+
+      // 部屋名ラベル
+      if (cam.zoom >= 0.45) {
+        ctx.fillStyle = isSel ? '#fef08a' : '#eef2f7';
+        ctx.font = `${isSel ? 700 : 600} ${Math.max(10, Math.round(12 * cam.zoom))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(room.name, rx + rw / 2, ry + rh / 2);
+      }
+    });
+
+    // 選択中部屋の強調フレームを最前面に描画（隣接部屋の枠に隠れないようにする）
+    const selRoom = getSelectedRoom();
+    if (selRoom) {
+      const rx = cam.x + selRoom.gx * cw + 1;
+      const ry = cam.y + selRoom.gy * ch + 1;
+      const rw = selRoom.gw * cw - 2;
+      const rh = selRoom.gh * ch - 2;
+      const corner = Math.max(8, Math.min(16, Math.min(rw, rh) * 0.25));
+
+      ctx.save();
+      // 外側ハロー
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+      ctx.lineWidth = 7;
+      ctx.strokeRect(rx, ry, rw, rh);
+
+      // メインの黄色枠
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(rx, ry, rw, rh);
+
+      // 四隅のホワイトコーナーマーカー
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      // 左上
+      ctx.moveTo(rx - 2, ry + corner); ctx.lineTo(rx - 2, ry - 2); ctx.lineTo(rx + corner, ry - 2);
+      // 右上
+      ctx.moveTo(rx + rw - corner, ry - 2); ctx.lineTo(rx + rw + 2, ry - 2); ctx.lineTo(rx + rw + 2, ry + corner);
+      // 左下
+      ctx.moveTo(rx - 2, ry + rh - corner); ctx.lineTo(rx - 2, ry + rh + 2); ctx.lineTo(rx + corner, ry + rh + 2);
+      // 右下
+      ctx.moveTo(rx + rw - corner, ry + rh + 2); ctx.lineTo(rx + rw + 2, ry + rh + 2); ctx.lineTo(rx + rw + 2, ry + rh - corner);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 正常接続バー（緑の静的バー）
+    state.connectedPairs.forEach(pair => {
+      const mx = cam.x + pair.wx * cw;
+      const my = cam.y + pair.wy * ch;
+      ctx.fillStyle = '#10b981';
+      if (pair.orientation === 'v') {
+        ctx.fillRect(mx - 4, my - 10 * cam.zoom, 8, 20 * cam.zoom);
+      } else {
+        ctx.fillRect(mx - 12 * cam.zoom, my - 4, 24 * cam.zoom, 8);
+      }
+      if (state.worldTool === 'corridor') {
+        ctx.strokeStyle = '#d1fae5';
+        ctx.lineWidth = 1;
+        if (pair.orientation === 'v') ctx.strokeRect(mx - 4, my - 10 * cam.zoom, 8, 20 * cam.zoom);
+        else ctx.strokeRect(mx - 12 * cam.zoom, my - 4, 24 * cam.zoom, 8);
+      }
+    });
+
+    // 接続警告（赤い静的×印）
+    state.connectionWarnings.forEach(warn => {
+      const wx = cam.x + warn.wx * cw;
+      const wy = cam.y + warn.wy * ch;
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(wx, wy, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(wx - 4, wy - 4); ctx.lineTo(wx + 4, wy + 4);
+      ctx.moveTo(wx + 4, wy - 4); ctx.lineTo(wx - 4, wy + 4);
+      ctx.stroke();
+    });
+
+    const p = state.pointer;
+
+    // 部屋移動ドラッグ中の重なり赤枠プレビュー
+    if (p.draggingRoom && p.dragOverlap) {
+      const rx = cam.x + p.dragPreviewGX * cw;
+      const ry = cam.y + p.dragPreviewGY * ch;
+      const rw = p.draggingRoom.gw * cw;
+      const rh = p.draggingRoom.gh * ch;
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.24)';
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2;
+      ctx.fillRect(rx + 2, ry + 2, rw - 4, rh - 4);
+      ctx.strokeRect(rx + 2, ry + 2, rw - 4, rh - 4);
+    }
+
+    // [2] 大部屋作成プレビュー
+    if (p.creatingRoom) {
+      const rect = getCreateRoomRect();
+      const rx = cam.x + rect.gx * cw;
+      const ry = cam.y + rect.gy * ch;
+      const rw = rect.gw * cw;
+      const rh = rect.gh * ch;
+      ctx.fillStyle = rect.overlap ? 'rgba(239, 68, 68, 0.24)' : 'rgba(59, 130, 246, 0.24)';
+      ctx.strokeStyle = rect.overlap ? '#ef4444' : '#3b82f6';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(rx + 2, ry + 2, rw - 4, rh - 4);
+      ctx.strokeRect(rx + 2, ry + 2, rw - 4, rh - 4);
+      drawFloatingLabel(
+        rect.overlap ? '重なり不可' : `${rect.gw} × ${rect.gh}`,
+        rx + rw / 2, ry - 14,
+        rect.overlap ? '#ef4444' : '#3b82f6'
+      );
+    }
+
+    // [3] 通路接続プレビュー
+    if (p.corridorActive && p.corridorStartRoom) {
+      const rA = p.corridorStartRoom;
+      const sx = cam.x + (rA.gx + rA.gw / 2) * cw;
+      const sy = cam.y + (rA.gy + rA.gh / 2) * ch;
+      const plan = p.corridorPlan;
+      const isBlocked = plan && plan.type === 'blocked';
+
+      // 生成予定の通路マス枠
+      if (plan && plan.type === 'bfs') {
+        plan.path.forEach(c => {
+          const rx = cam.x + c.gx * cw;
+          const ry = cam.y + c.gy * ch;
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.24)';
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 2;
+          ctx.fillRect(rx + 4, ry + 4, cw - 8, ch - 8);
+          ctx.strokeRect(rx + 4, ry + 4, cw - 8, ch - 8);
+        });
+      }
+
+      // 接続ライン
+      ctx.strokeStyle = isBlocked ? '#ef4444' : (p.corridorTargetRoom ? '#10b981' : '#3b82f6');
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(p.corridorCurX, p.corridorCurY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (p.corridorTargetRoom && plan) {
+        const label = plan.type === 'blocked'
+          ? '空きマス経路が見つかりません'
+          : (plan.type === 'adjacent' ? '隣接通路を開通' : `通路を自動生成 (${plan.path.length}マス)`);
+        drawFloatingLabel(label, p.corridorCurX, p.corridorCurY - 18, isBlocked ? '#ef4444' : '#10b981');
+      }
+    }
+  }
+
+  function drawWorldMiniTiles(room, x, y, w, h) {
+    const rows = room.gh * UNIT_H;
+    const cols = room.gw * UNIT_W;
+    const tw = w / cols;
+    const th = h / rows;
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (room.tiles[r][c] === 1 || room.tiles[r][c] === 5) {
+          ctx.fillRect(x + c * tw, y + r * th, Math.ceil(tw), Math.ceil(th));
+        }
+      }
+    }
+  }
+
+  function drawFloatingLabel(text, x, y, borderColor) {
+    ctx.save();
+    ctx.font = '600 11px sans-serif';
+    const tw = ctx.measureText(text).width + 14;
+    const th = 22;
+    ctx.fillStyle = '#0f141c';
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(x - tw / 2, y - th / 2, tw, th);
+    ctx.strokeRect(x - tw / 2, y - th / 2, tw, th);
+    ctx.fillStyle = '#eef2f7';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  /* --- Roomモード描画 --- */
+  function renderRoomView(w, h) {
+    const room = getSelectedRoom();
+    if (!room) return;
+    const cam = state.cameras.room;
+    const ts = ROOM_BASE_TILE * cam.zoom;
+    const cols = room.gw * UNIT_W;
+    const rows = room.gh * UNIT_H;
+
+    if (state.showGhostNeighbors) drawGhostNeighbors(room, cam, ts);
+
+    ctx.fillStyle = '#0f141c';
+    ctx.fillRect(cam.x, cam.y, cols * ts, rows * ts);
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const tid = room.tiles[r][c];
+        if (tid !== 0) drawTileCell(tid, cam.x + c * ts, cam.y + r * ts, ts, 1.0);
+      }
+    }
+
+    // 直線プレビュー
+    const p = state.pointer;
+    if (state.roomTool === 'line' && p.lineStart && p.lineEnd) {
+      const cells = getLineCells(p.lineStart.tx, p.lineStart.ty, p.lineEnd.tx, p.lineEnd.ty);
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.34)';
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 1.5;
+      cells.forEach(c => {
+        ctx.fillRect(cam.x + c.tx * ts, cam.y + c.ty * ts, ts, ts);
+        ctx.strokeRect(cam.x + c.tx * ts + 0.5, cam.y + c.ty * ts + 0.5, ts - 1, ts - 1);
+      });
+      drawFloatingLabel(
+        `直線: ${cells.length}マス`,
+        cam.x + (p.lineEnd.tx + 0.5) * ts,
+        cam.y + p.lineEnd.ty * ts - 14,
+        '#3b82f6'
+      );
+    }
+
+    // 矩形塗りプレビュー
+    if (state.roomTool === 'rect' && p.rectStart && p.rectEnd) {
+      const x0 = Math.min(p.rectStart.tx, p.rectEnd.tx);
+      const x1 = Math.max(p.rectStart.tx, p.rectEnd.tx);
+      const y0 = Math.min(p.rectStart.ty, p.rectEnd.ty);
+      const y1 = Math.max(p.rectStart.ty, p.rectEnd.ty);
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.3)';
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 2;
+      ctx.fillRect(cam.x + x0 * ts, cam.y + y0 * ts, (x1 - x0 + 1) * ts, (y1 - y0 + 1) * ts);
+      ctx.strokeRect(cam.x + x0 * ts, cam.y + y0 * ts, (x1 - x0 + 1) * ts, (y1 - y0 + 1) * ts);
+    }
+
+    // タイルグリッド
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let c = 0; c <= cols; c++) {
+      ctx.moveTo(cam.x + c * ts, cam.y);
+      ctx.lineTo(cam.x + c * ts, cam.y + rows * ts);
+    }
+    for (let r = 0; r <= rows; r++) {
+      ctx.moveTo(cam.x, cam.y + r * ts);
+      ctx.lineTo(cam.x + cols * ts, cam.y + r * ts);
+    }
+    ctx.stroke();
+
+    // ユニット境界線
+    if (state.showUnitGrid) {
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.32)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let c = UNIT_W; c < cols; c += UNIT_W) {
+        ctx.moveTo(cam.x + c * ts, cam.y);
+        ctx.lineTo(cam.x + c * ts, cam.y + rows * ts);
+      }
+      for (let r = UNIT_H; r < rows; r += UNIT_H) {
+        ctx.moveTo(cam.x, cam.y + r * ts);
+        ctx.lineTo(cam.x + cols * ts, cam.y + r * ts);
+      }
+      ctx.stroke();
+    }
+
+    // 外枠
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cam.x, cam.y, cols * ts, rows * ts);
+
+    // エンティティ
+    room.entities.forEach((ent, idx) => {
+      const meta = ENTITIES.find(e => e.type === ent.type) || ENTITIES[0];
+      const cx = cam.x + (ent.tx + 0.5) * ts;
+      const cy = cam.y + (ent.ty + 0.5) * ts;
+      ctx.fillStyle = meta.color;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ts * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+      if (idx === state.selectedEntityIndex) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#0f141c';
+      ctx.font = `700 ${Math.max(9, Math.round(ts * 0.42))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(meta.icon, cx, cy);
+    });
+
+    // ホバー枠＆ジャンプ到達ガイド
+    if (p.hoverTX >= 0 && p.hoverTX < cols && p.hoverTY >= 0 && p.hoverTY < rows) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(cam.x + p.hoverTX * ts, cam.y + p.hoverTY * ts, ts, ts);
+      if (state.showJumpGuide) drawJumpGuide(room, cam, ts, p.hoverTX, p.hoverTY);
+    }
+  }
+
+  function drawTileCell(tid, x, y, ts, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (tid === 1) {
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(x, y, ts, ts);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(x, y, ts, Math.max(2, ts * 0.14));
+    } else if (tid === 2) {
+      ctx.fillStyle = '#0d9488';
+      ctx.fillRect(x, y, ts, Math.max(4, ts * 0.32));
+    } else if (tid === 3) {
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(x + ts * 0.1, y + ts);
+      ctx.lineTo(x + ts * 0.3, y + ts * 0.25);
+      ctx.lineTo(x + ts * 0.5, y + ts);
+      ctx.lineTo(x + ts * 0.7, y + ts * 0.25);
+      ctx.lineTo(x + ts * 0.9, y + ts);
+      ctx.closePath();
+      ctx.fill();
+    } else if (tid === 4) {
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.42)';
+      ctx.fillRect(x, y, ts, ts);
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 1, y + 1, ts - 2, ts - 2);
+    } else if (tid === 5) {
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(x, y, ts, ts);
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x + ts * 0.2, y + ts * 0.2);
+      ctx.lineTo(x + ts * 0.55, y + ts * 0.5);
+      ctx.lineTo(x + ts * 0.4, y + ts * 0.85);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawGhostNeighbors(room, cam, ts) {
+    const depth = 2;
+    const baseWX = room.gx * UNIT_W;
+    const baseWY = room.gy * UNIT_H;
+    state.map.rooms.forEach(other => {
+      if (other.id === room.id) return;
+      const oWX = other.gx * UNIT_W;
+      const oWY = other.gy * UNIT_H;
+      const minC = Math.max(0, baseWX - depth - oWX);
+      const maxC = Math.min(other.gw * UNIT_W - 1, baseWX + room.gw * UNIT_W + depth - 1 - oWX);
+      const minR = Math.max(0, baseWY - depth - oWY);
+      const maxR = Math.min(other.gh * UNIT_H - 1, baseWY + room.gh * UNIT_H + depth - 1 - oWY);
+      if (minC > maxC || minR > maxR) return;
+      for (let r = minR; r <= maxR; r++) {
+        for (let c = minC; c <= maxC; c++) {
+          const tid = other.tiles[r][c];
+          if (tid !== 0) drawTileCell(tid, cam.x + (oWX + c - baseWX) * ts, cam.y + (oWY + r - baseWY) * ts, ts, 0.28);
+        }
+      }
+    });
+  }
+
+  function findFloorBelow(room, tx, ty) {
+    const rows = room.gh * UNIT_H;
+    for (let r = ty + 1; r < rows; r++) {
+      const tid = room.tiles[r][tx];
+      if (tid === 1 || tid === 2 || tid === 5) return r;
+    }
+    return -1;
+  }
+
+  function drawJumpGuide(room, cam, ts, hx, hy) {
+    const jm = state.map.jumpMetrics || { singleH: 3.5, singleD: 4.5, doubleH: 6.5, doubleD: 7.5 };
+    const floorRow = findFloorBelow(room, hx, hy);
+    const hasFloor = floorRow >= 0;
+    const footX = cam.x + (hx + 0.5) * ts;
+    const footY = hasFloor ? (cam.y + floorRow * ts) : (cam.y + (hy + 1) * ts);
+    const hoverTopY = cam.y + hy * ts;
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.5;
+
+    const sW = jm.singleD * ts;
+    const sY = footY - jm.singleH * ts;
+    ctx.strokeStyle = '#10b981';
+    ctx.strokeRect(footX - sW, sY, sW * 2, jm.singleH * ts);
+
+    const dW = jm.doubleD * ts;
+    const dY = footY - jm.doubleH * ts;
+    ctx.strokeStyle = '#f59e0b';
+    ctx.strokeRect(footX - dW, dY, dW * 2, jm.doubleH * ts);
+
+    // 真下の床からの高さガイド線・ラベル
+    if (hasFloor) {
+      const heightFromFloor = floorRow - hy;
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(footX, hoverTopY);
+      ctx.lineTo(footX, footY);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(footX, footY, Math.max(2.5, ts * 0.12), 0, Math.PI * 2);
+      ctx.fill();
+
+      // 真下の床からの到達判定でカーソルをハイライト
+      const cx = cam.x + hx * ts;
+      const cy = cam.y + hy * ts;
+      if (heightFromFloor > jm.doubleH) {
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.36)';
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(cx, cy, ts, ts);
+        ctx.strokeRect(cx, cy, ts, ts);
+      } else if (heightFromFloor > jm.singleH) {
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.24)';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.fillRect(cx, cy, ts, ts);
+        ctx.strokeRect(cx, cy, ts, ts);
+      }
+    }
+
+    ctx.setLineDash([]);
+    ctx.font = '600 10px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = '#10b981';
+    ctx.fillText(`通常J: H${jm.singleH}/D±${jm.singleD}`, footX - sW + 3, sY - 2);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillText(`二段J: H${jm.doubleH}/D±${jm.doubleD}`, footX - dW + 3, dY - 2);
+    ctx.restore();
+  }
+
+  /* =========================================================
+   * 座標変換 & Room描画ヘルパー
+   * ========================================================= */
+  function getCanvasPos(ev) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+  }
+
+  function screenToWorldGrid(sx, sy) {
+    const cam = state.cameras.world;
+    return {
+      gx: Math.floor((sx - cam.x) / (WORLD_CELL_W * cam.zoom)),
+      gy: Math.floor((sy - cam.y) / (WORLD_CELL_H * cam.zoom))
+    };
+  }
+
+  function screenToRoomTile(sx, sy) {
+    const cam = state.cameras.room;
+    const ts = ROOM_BASE_TILE * cam.zoom;
+    return {
+      tx: Math.floor((sx - cam.x) / ts),
+      ty: Math.floor((sy - cam.y) / ts)
+    };
+  }
+
+  function getLineCells(x0, y0, x1, y1) {
+    const cells = [];
+    let dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+    let sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx - dy;
+    while (true) {
+      cells.push({ tx: x0, ty: y0 });
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 > -dy) { err -= dy; x0 += sx; }
+      if (e2 < dx)  { err += dx; y0 += sy; }
+    }
+    return cells;
+  }
+
+  function paintTileLine(room, x0, y0, x1, y1, tid) {
+    const cols = room.gw * UNIT_W;
+    const rows = room.gh * UNIT_H;
+    let dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+    let sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx - dy;
+    while (true) {
+      if (x0 >= 0 && x0 < cols && y0 >= 0 && y0 < rows) {
+        if (room.tiles[y0][x0] !== tid) {
+          room.tiles[y0][x0] = tid;
+          state.pointer.hasMutatedDuringDrag = true;
+        }
+      }
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 > -dy) { err -= dy; x0 += sx; }
+      if (e2 < dx)  { err += dx; y0 += sy; }
+    }
+  }
+
+  function floodFill(room, startX, startY, newTid) {
+    const cols = room.gw * UNIT_W;
+    const rows = room.gh * UNIT_H;
+    if (startX < 0 || startX >= cols || startY < 0 || startY >= rows) return;
+    const target = room.tiles[startY][startX];
+    if (target === newTid) return;
+    pushUndo();
+    const stack = [[startX, startY]];
+    while (stack.length > 0) {
+      const [cx, cy] = stack.pop();
+      if (cx < 0 || cx >= cols || cy < 0 || cy >= rows) continue;
+      if (room.tiles[cy][cx] !== target) continue;
+      room.tiles[cy][cx] = newTid;
+      stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+    }
+    recomputeConnections();
+    saveAutosave();
+    render();
+  }
+
+  /* =========================================================
+   * ポインターイベント
+   * ========================================================= */
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  const activePointers = new Map();
+  let pinchState = null;
+
+  function cancelSinglePointerAction() {
+    const p = state.pointer;
+    p.down = false;
+    p.isPanning = false;
+    p.draggingRoom = null;
+    p.dragOverlap = false;
+    p.creatingRoom = false;
+    p.corridorActive = false;
+    p.corridorStartRoom = null;
+    p.corridorTargetRoom = null;
+    p.corridorPlan = null;
+    p.rectStart = null;
+    p.rectEnd = null;
+    p.lineStart = null;
+    p.lineEnd = null;
+    p.lastTX = -1;
+    p.lastTY = -1;
+  }
+
+  canvas.addEventListener('pointerdown', ev => {
+    canvas.setPointerCapture(ev.pointerId);
+    const pt = getCanvasPos(ev);
+    activePointers.set(ev.pointerId, pt);
+    if (activePointers.size === 2) {
+      cancelSinglePointerAction();
+      const [p1, p2] = Array.from(activePointers.values());
+      pinchState = {
+        dist: Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
+        midX: (p1.x + p2.x) / 2,
+        midY: (p1.y + p2.y) / 2
+      };
+      return;
+    }
+    initialCenterUntil = 0;
+    if (activePointers.size > 2) return;
+    const pos = getCanvasPos(ev);
+    const p = state.pointer;
+    p.down = true;
+    p.button = ev.button;
+    p.lastX = pos.x;
+    p.lastY = pos.y;
+    p.hasMutatedDuringDrag = false;
+
+    if (ev.button === 1 || state.isSpaceDown) {
+      p.isPanning = true;
+      canvas.style.cursor = 'grabbing';
+      return;
+    }
+
+    if (state.mode === 'world') {
+      // 右クリックは作成・通路ツール時に選択ツールへ戻す
+      if (ev.button === 2) {
+        if (state.worldTool !== 'select') {
+          setWorldTool('select');
+          setStatus('選択・移動ツールに戻しました');
+        }
+        return;
+      }
+      if (ev.button !== 0) return;
+
+      const { gx, gy } = screenToWorldGrid(pos.x, pos.y);
+      const hit = findRoomAtGrid(gx, gy);
+
+      // [1] 選択・移動
+      if (state.worldTool === 'select') {
+        if (hit) {
+          state.selectedRoomId = hit.id;
+          p.draggingRoom = hit;
+          p.dragOffsetGX = gx - hit.gx;
+          p.dragOffsetGY = gy - hit.gy;
+          p.dragPreviewGX = hit.gx;
+          p.dragPreviewGY = hit.gy;
+          p.dragOverlap = false;
+          syncInspector();
+          render();
+        } else {
+          p.isPanning = true;
+          canvas.style.cursor = 'grabbing';
+        }
+        return;
+      }
+
+      // [2] 大部屋作成
+      if (state.worldTool === 'create') {
+        p.creatingRoom = true;
+        p.createStartGX = gx;
+        p.createStartGY = gy;
+        p.createCurGX = gx;
+        p.createCurGY = gy;
+        render();
+        return;
+      }
+
+      // [3] 通路接続
+      if (state.worldTool === 'corridor') {
+        // 接続済み緑バーをクリックしたら通路を閉じる
+        const marker = findConnectedMarkerAtScreen(pos.x, pos.y);
+        if (marker) {
+          pushUndo();
+          closeDoorBetweenUnits(marker.roomA, marker.unitA, marker.roomB, marker.unitB);
+          recomputeConnections();
+          saveAutosave();
+          setStatus(`「${marker.roomA.name}」⇔「${marker.roomB.name}」の通路を閉じました`);
+          render();
+          return;
+        }
+        if (hit) {
+          p.corridorActive = true;
+          p.corridorStartRoom = hit;
+          p.corridorStartGX = gx;
+          p.corridorStartGY = gy;
+          p.corridorTargetRoom = null;
+          p.corridorCurX = pos.x;
+          p.corridorCurY = pos.y;
+          p.corridorPlan = null;
+          state.selectedRoomId = hit.id;
+          syncInspector();
+          render();
+        }
+        return;
+      }
+    } else {
+      // Roomモード
+      const room = getSelectedRoom();
+      if (!room) return;
+      const { tx, ty } = screenToRoomTile(pos.x, pos.y);
+      const cols = room.gw * UNIT_W;
+      const rows = room.gh * UNIT_H;
+      if (tx < 0 || tx >= cols || ty < 0 || ty >= rows) return;
+
+      if (ev.button === 2) {
+        pushUndo();
+        paintTileLine(room, tx, ty, tx, ty, 0);
+        p.lastTX = tx; p.lastTY = ty;
+        render();
+        return;
+      }
+
+      if (state.roomTool === 'line') {
+        p.lineStart = { tx, ty };
+        p.lineEnd = { tx, ty };
+        render();
+      } else if (state.roomTool === 'pen' || state.roomTool === 'eraser') {
+        pushUndo();
+        const tid = state.roomTool === 'eraser' ? 0 : state.selectedTileId;
+        paintTileLine(room, tx, ty, tx, ty, tid);
+        p.lastTX = tx; p.lastTY = ty;
+        render();
+      } else if (state.roomTool === 'fill') {
+        floodFill(room, tx, ty, state.selectedTileId);
+      } else if (state.roomTool === 'rect') {
+        p.rectStart = { tx, ty };
+        p.rectEnd = { tx, ty };
+        render();
+      } else if (state.roomTool === 'entity') {
+        const idx = room.entities.findIndex(e => e.tx === tx && e.ty === ty);
+        if (idx !== -1) {
+          state.selectedEntityIndex = idx;
+          syncInspector();
+          render();
+        } else {
+          pushUndo();
+          room.entities.push({
+            id: `ent_${Date.now().toString(36).slice(-4)}`,
+            type: state.selectedEntityType,
+            tx, ty,
+            note: ''
+          });
+          state.selectedEntityIndex = room.entities.length - 1;
+          syncInspector();
+          saveAutosave();
+          render();
+        }
+      }
+    }
+  });
+
+  canvas.addEventListener('pointermove', ev => {
+    const pos = getCanvasPos(ev);
+    if (activePointers.has(ev.pointerId)) activePointers.set(ev.pointerId, pos);
+    if (activePointers.size === 2 && pinchState) {
+      const [p1, p2] = Array.from(activePointers.values());
+      const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      const midX = (p1.x + p2.x) / 2;
+      const midY = (p1.y + p2.y) / 2;
+      const cam = state.cameras[state.mode];
+      const nextZoom = Math.max(0.3, Math.min(3.0, cam.zoom * (dist / pinchState.dist)));
+      const ratio = nextZoom / cam.zoom;
+      cam.x = midX - (pinchState.midX - cam.x) * ratio;
+      cam.y = midY - (pinchState.midY - cam.y) * ratio;
+      cam.zoom = nextZoom;
+      pinchState = { dist, midX, midY };
+      updateZoomLabel();
+      render();
+      return;
+    }
+    if (pinchState) return;
+    const p = state.pointer;
+    const dx = pos.x - p.lastX;
+    const dy = pos.y - p.lastY;
+    p.lastX = pos.x;
+    p.lastY = pos.y;
+
+    if (p.isPanning) {
+      const cam = state.cameras[state.mode];
+      cam.x += dx;
+      cam.y += dy;
+      render();
+      return;
+    }
+
+    if (state.mode === 'world') {
+      const { gx, gy } = screenToWorldGrid(pos.x, pos.y);
+      p.hoverGX = gx;
+      p.hoverGY = gy;
+      elStatusCoord.textContent = `ユニット: (${gx}, ${gy})`;
+
+      if (p.draggingRoom) {
+        const nx = gx - p.dragOffsetGX;
+        const ny = gy - p.dragOffsetGY;
+        p.dragPreviewGX = nx;
+        p.dragPreviewGY = ny;
+        p.dragOverlap = isAreaOverlapping(nx, ny, p.draggingRoom.gw, p.draggingRoom.gh, p.draggingRoom.id);
+        if (!p.dragOverlap && (nx !== p.draggingRoom.gx || ny !== p.draggingRoom.gy)) {
+          if (!p.hasMutatedDuringDrag) {
+            pushUndo();
+            p.hasMutatedDuringDrag = true;
+          }
+          p.draggingRoom.gx = nx;
+          p.draggingRoom.gy = ny;
+          recomputeConnections();
+        }
+        render();
+        return;
+      }
+
+      if (p.creatingRoom) {
+        p.createCurGX = gx;
+        p.createCurGY = gy;
+        render();
+        return;
+      }
+
+      if (p.corridorActive && p.corridorStartRoom) {
+        p.corridorCurX = pos.x;
+        p.corridorCurY = pos.y;
+        const hit = findRoomAtGrid(gx, gy);
+        if (hit && hit.id !== p.corridorStartRoom.id) {
+          p.corridorTargetRoom = hit;
+          p.corridorPlan = computeCorridorPlan(p.corridorStartRoom, hit, p.corridorStartGX, p.corridorStartGY, gx, gy);
+        } else {
+          p.corridorTargetRoom = null;
+          p.corridorPlan = null;
+        }
+        render();
+        return;
+      }
+    } else {
+      const room = getSelectedRoom();
+      if (!room) return;
+      const { tx, ty } = screenToRoomTile(pos.x, pos.y);
+      p.hoverTX = tx;
+      p.hoverTY = ty;
+      elStatusCoord.textContent = `タイル: (${tx}, ${ty})`;
+
+      if (p.down) {
+        const activeTool = p.button === 2 ? 'eraser' : state.roomTool;
+        if (activeTool === 'pen' || activeTool === 'eraser') {
+          const tid = activeTool === 'eraser' ? 0 : state.selectedTileId;
+          if (p.lastTX !== -1) paintTileLine(room, p.lastTX, p.lastTY, tx, ty, tid);
+          p.lastTX = tx; p.lastTY = ty;
+        } else if (activeTool === 'line' && p.lineStart) {
+          let ex = Math.max(0, Math.min(room.gw * UNIT_W - 1, tx));
+          let ey = Math.max(0, Math.min(room.gh * UNIT_H - 1, ty));
+          if (ev.shiftKey) {
+            if (Math.abs(ex - p.lineStart.tx) >= Math.abs(ey - p.lineStart.ty)) ey = p.lineStart.ty;
+            else ex = p.lineStart.tx;
+          }
+          p.lineEnd = { tx: ex, ty: ey };
+        } else if (activeTool === 'rect' && p.rectStart) {
+          p.rectEnd = {
+            tx: Math.max(0, Math.min(room.gw * UNIT_W - 1, tx)),
+            ty: Math.max(0, Math.min(room.gh * UNIT_H - 1, ty))
+          };
+        }
+      }
+      render();
+    }
+  });
+
+  function handlePointerRelease(ev) {
+    activePointers.delete(ev.pointerId);
+    if (activePointers.size < 2 && pinchState) {
+      pinchState = null;
+      return;
+    }
+    const p = state.pointer;
+    if (p.isPanning) {
+      p.isPanning = false;
+      canvas.style.cursor = 'default';
+    }
+
+    if (p.creatingRoom) {
+      const rect = getCreateRoomRect();
+      if (!rect.overlap) {
+        pushUndo();
+        const room = {
+          id: generateRoomId('room'),
+          name: `新規部屋 ${state.map.rooms.length + 1}`,
+          area: '古代遺跡',
+          type: 'normal',
+          requiredAbility: 'none',
+          gx: rect.gx, gy: rect.gy, gw: rect.gw, gh: rect.gh,
+          tiles: createBorderedTiles(rect.gw, rect.gh),
+          entities: []
+        };
+        state.map.rooms.push(room);
+        state.selectedRoomId = room.id;
+        recomputeConnections();
+        syncInspector();
+        saveAutosave();
+        setStatus(`部屋「${room.name}」(${rect.gw}×${rect.gh})を作成しました`);
+        if (state.returnToSelectAfterCreate) setWorldTool('select');
+      } else {
+        setStatus('既存部屋と重なるため作成できませんでした', true);
+      }
+      p.creatingRoom = false;
+    }
+
+    if (p.corridorActive) {
+      if (p.corridorStartRoom && p.corridorTargetRoom && p.corridorPlan) {
+        commitCorridorPlan(p.corridorStartRoom, p.corridorTargetRoom, p.corridorPlan);
+      }
+      p.corridorActive = false;
+      p.corridorStartRoom = null;
+      p.corridorTargetRoom = null;
+      p.corridorPlan = null;
+    }
+
+    if (state.mode === 'room' && state.roomTool === 'line' && p.lineStart && p.lineEnd) {
+      const room = getSelectedRoom();
+      if (room) {
+        pushUndo();
+        paintTileLine(room, p.lineStart.tx, p.lineStart.ty, p.lineEnd.tx, p.lineEnd.ty, state.selectedTileId);
+        recomputeConnections();
+        saveAutosave();
+      }
+    }
+
+    if (state.mode === 'room' && state.roomTool === 'rect' && p.rectStart && p.rectEnd) {
+      const room = getSelectedRoom();
+      if (room) {
+        pushUndo();
+        const x0 = Math.min(p.rectStart.tx, p.rectEnd.tx);
+        const x1 = Math.max(p.rectStart.tx, p.rectEnd.tx);
+        const y0 = Math.min(p.rectStart.ty, p.rectEnd.ty);
+        const y1 = Math.max(p.rectStart.ty, p.rectEnd.ty);
+        for (let r = y0; r <= y1; r++) {
+          for (let c = x0; c <= x1; c++) room.tiles[r][c] = state.selectedTileId;
+        }
+        recomputeConnections();
+        saveAutosave();
+      }
+    }
+
+    if (p.hasMutatedDuringDrag) {
+      recomputeConnections();
+      saveAutosave();
+    }
+
+    p.down = false;
+    p.draggingRoom = null;
+    p.dragOverlap = false;
+    p.lastTX = -1; p.lastTY = -1;
+    p.rectStart = null; p.rectEnd = null;
+    p.lineStart = null; p.lineEnd = null;
+    render();
+  }
+  canvas.addEventListener('pointerup', handlePointerRelease);
+  canvas.addEventListener('pointercancel', handlePointerRelease);
+
+  canvas.addEventListener('dblclick', ev => {
+    if (state.mode !== 'world' || state.worldTool !== 'select') return;
+    const pos = getCanvasPos(ev);
+    const { gx, gy } = screenToWorldGrid(pos.x, pos.y);
+    const hit = findRoomAtGrid(gx, gy);
+    if (hit) {
+      state.selectedRoomId = hit.id;
+      setMode('room');
+    }
+  });
+
+  canvas.addEventListener('wheel', ev => {
+    ev.preventDefault();
+    const pos = getCanvasPos(ev);
+    const cam = state.cameras[state.mode];
+    const factor = ev.deltaY < 0 ? 1.12 : 0.89;
+    const nextZoom = Math.max(0.3, Math.min(3.0, cam.zoom * factor));
+    const ratio = nextZoom / cam.zoom;
+    cam.x = pos.x - (pos.x - cam.x) * ratio;
+    cam.y = pos.y - (pos.y - cam.y) * ratio;
+    cam.zoom = nextZoom;
+    updateZoomLabel();
+    render();
+  }, { passive: false });
+
+  /* =========================================================
+   * JSON 入出力
+   * ========================================================= */
+  function serializeMap() {
+    return JSON.stringify(state.map, null, 2);
+  }
+
+  async function saveJsonFile() {
+    if ('showSaveFilePicker' in window) {
+      try {
+        if (!state.fileHandle) {
+          state.fileHandle = await window.showSaveFilePicker({
+            suggestedName: 'metroidvania_map_v2.json',
+            types: [{ description: 'JSON Map', accept: { 'application/json': ['.json'] } }]
+          });
+        }
+        const writable = await state.fileHandle.createWritable();
+        await writable.write(serializeMap());
+        await writable.close();
+        setStatus('ローカルJSONへ上書き保存しました');
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+    const blob = new Blob([serializeMap()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'metroidvania_map_v2.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatus('metroidvania_map_v2.json をダウンロードしました');
+  }
+
+  function loadMapFromJson(text) {
+    try {
+      const parsed = JSON.parse(text);
+      if (!parsed || !Array.isArray(parsed.rooms)) throw new Error('rooms配列が見つかりません');
+      pushUndo();
+      state.map = {
+        format: parsed.format || 'metroidvania-map-v1',
+        editorVersion: 'v0.2',
+        unitWidth: parsed.unitWidth || UNIT_W,
+        unitHeight: parsed.unitHeight || UNIT_H,
+        tileSize: parsed.tileSize || TILE_SIZE,
+        jumpMetrics: parsed.jumpMetrics || { singleH: 3.5, singleD: 4.5, doubleH: 6.5, doubleD: 7.5 },
+        areas: parsed.areas || {},
+        rooms: parsed.rooms.map(r => ({
+          ...r,
+          requiredAbility: r.requiredAbility || 'none',
+          entities: Array.isArray(r.entities) ? r.entities : []
+        }))
+      };
+      state.selectedRoomId = state.map.rooms.length > 0 ? state.map.rooms[0].id : null;
+      state.selectedEntityIndex = -1;
+      recomputeConnections();
+      syncInspector();
+      saveAutosave();
+      fitWorldCamera();
+      setStatus(`JSONを読み込みました（${state.map.rooms.length}部屋）`);
+      return true;
+    } catch (err) {
+      setStatus('JSON読込エラー: ' + err.message, true);
+      return false;
+    }
+  }
+
+  /* =========================================================
+   * イベントバインディング
+   * ========================================================= */
+  function bindEvents() {
+    elTabWorld.addEventListener('click', () => setMode('world'));
+    elTabRoom.addEventListener('click', () => setMode('room'));
+    elBtnEnterRoom.addEventListener('click', () => setMode('room'));
+    document.getElementById('btnBackToWorld').addEventListener('click', () => setMode('world'));
+
+    elBtnUndo.addEventListener('click', performUndo);
+    elBtnRedo.addEventListener('click', performRedo);
+
+    document.getElementById('btnZoomIn').addEventListener('click', () => {
+      state.cameras[state.mode].zoom = Math.min(3.0, state.cameras[state.mode].zoom * 1.15);
+      updateZoomLabel(); render();
+    });
+    document.getElementById('btnZoomOut').addEventListener('click', () => {
+      state.cameras[state.mode].zoom = Math.max(0.3, state.cameras[state.mode].zoom * 0.85);
+      updateZoomLabel(); render();
+    });
+
+    document.querySelectorAll('[data-world-tool]').forEach(btn => {
+      btn.addEventListener('click', () => setWorldTool(btn.dataset.worldTool));
+    });
+    document.querySelectorAll('[data-room-tool]').forEach(btn => {
+      btn.addEventListener('click', () => setRoomTool(btn.dataset.roomTool));
+    });
+
+    document.getElementById('chkReturnToSelect').addEventListener('change', e => {
+      state.returnToSelectAfterCreate = e.target.checked;
+    });
+
+    document.getElementById('btnAddRoom1x1').addEventListener('click', addRoom1x1);
+    document.getElementById('btnDuplicateRoom').addEventListener('click', duplicateSelectedRoom);
+    document.getElementById('btnDeleteRoom').addEventListener('click', deleteSelectedRoom);
+    document.getElementById('btnFitWorld').addEventListener('click', fitWorldCamera);
+
+    // 部屋補助
+    document.getElementById('btnBuildBorder').addEventListener('click', () => {
+      const r = getSelectedRoom();
+      if (!r) return;
+      pushUndo();
+      const rows = r.gh * UNIT_H, cols = r.gw * UNIT_W;
+      for (let c = 0; c < cols; c++) {
+        if (r.tiles[0][c] !== 4) r.tiles[0][c] = 1;
+        if (r.tiles[rows - 1][c] !== 4) r.tiles[rows - 1][c] = 1;
+      }
+      for (let row = 0; row < rows; row++) {
+        if (r.tiles[row][0] !== 4) r.tiles[row][0] = 1;
+        if (r.tiles[row][cols - 1] !== 4) r.tiles[row][cols - 1] = 1;
+      }
+      recomputeConnections();
+      saveAutosave();
+      setStatus('外周に壁枠を生成しました（既存ドア維持）');
+      render();
+    });
+
+    document.getElementById('btnClearRoom').addEventListener('click', () => {
+      const r = getSelectedRoom();
+      if (!r) return;
+      pushUndo();
+      r.tiles = createBorderedTiles(r.gw, r.gh);
+      r.entities = [];
+      state.selectedEntityIndex = -1;
+      recomputeConnections();
+      syncInspector();
+      saveAutosave();
+      setStatus('部屋内をクリアしました');
+      render();
+    });
+
+    // 部屋プロパティ編集
+    elPropName.addEventListener('input', () => {
+      const r = getSelectedRoom();
+      if (r) { r.name = elPropName.value; saveAutosave(); render(); }
+    });
+    elPropArea.addEventListener('input', () => {
+      const r = getSelectedRoom();
+      if (r) {
+        r.area = elPropArea.value;
+        elPropAreaColor.value = getAreaColor(r.area || '未設定エリア');
+        saveAutosave(); render();
+      }
+    });
+    elPropAreaColor.addEventListener('input', () => {
+      const r = getSelectedRoom();
+      if (r) {
+        const key = r.area || '未設定エリア';
+        state.map.areas[key] = elPropAreaColor.value;
+        saveAutosave(); render();
+      }
+    });
+    elPropType.addEventListener('change', () => {
+      const r = getSelectedRoom();
+      if (r) { pushUndo(); r.type = elPropType.value; saveAutosave(); render(); }
+    });
+    elPropAbility.addEventListener('change', () => {
+      const r = getSelectedRoom();
+      if (r) { pushUndo(); r.requiredAbility = elPropAbility.value; saveAutosave(); }
+    });
+    elPropGW.addEventListener('change', () => {
+      const r = getSelectedRoom();
+      if (r) resizeRoom(r, parseInt(elPropGW.value, 10) || 1, r.gh);
+    });
+    elPropGH.addEventListener('change', () => {
+      const r = getSelectedRoom();
+      if (r) resizeRoom(r, r.gw, parseInt(elPropGH.value, 10) || 1);
+    });
+
+    // エンティティプロパティ編集
+    elEntPropId.addEventListener('input', () => {
+      const r = getSelectedRoom();
+      if (r && r.entities[state.selectedEntityIndex]) {
+        r.entities[state.selectedEntityIndex].id = elEntPropId.value;
+        saveAutosave();
+      }
+    });
+    elEntPropNote.addEventListener('input', () => {
+      const r = getSelectedRoom();
+      if (r && r.entities[state.selectedEntityIndex]) {
+        r.entities[state.selectedEntityIndex].note = elEntPropNote.value;
+        saveAutosave();
+      }
+    });
+    document.getElementById('btnDeleteEntity').addEventListener('click', () => {
+      const r = getSelectedRoom();
+      if (r && state.selectedEntityIndex >= 0) {
+        pushUndo();
+        r.entities.splice(state.selectedEntityIndex, 1);
+        state.selectedEntityIndex = -1;
+        syncInspector();
+        saveAutosave();
+        render();
+      }
+    });
+
+    // 表示補助トグル＆ジャンプ数値
+    document.getElementById('chkGhostNeighbors').addEventListener('change', e => {
+      state.showGhostNeighbors = e.target.checked; render();
+    });
+    document.getElementById('chkJumpGuide').addEventListener('change', e => {
+      state.showJumpGuide = e.target.checked; render();
+    });
+    document.getElementById('chkUnitGrid').addEventListener('change', e => {
+      state.showUnitGrid = e.target.checked; render();
+    });
+    [
+      ['inpJumpSingleH', 'singleH'],
+      ['inpJumpSingleD', 'singleD'],
+      ['inpJumpDoubleH', 'doubleH'],
+      ['inpJumpDoubleD', 'doubleD']
+    ].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v) && v > 0) {
+          state.map.jumpMetrics[key] = v;
+          saveAutosave(); render();
+        }
+      });
+    });
+
+    // JSON入出力・初期化
+    document.getElementById('btnSaveJson').addEventListener('click', saveJsonFile);
+    document.getElementById('btnOpenPreview').addEventListener('click', () => {
+      document.getElementById('previewJsonText').value = serializeMap();
+      document.getElementById('modalPreview').classList.add('open');
+    });
+    document.getElementById('btnCopyJson').addEventListener('click', () => {
+      const ta = document.getElementById('previewJsonText');
+      ta.select();
+      document.execCommand('copy');
+      setStatus('JSONをクリップボードにコピーしました');
+    });
+    document.getElementById('btnOpenImport').addEventListener('click', () => {
+      document.getElementById('fileImportInput').value = '';
+      document.getElementById('pasteImportText').value = '';
+      document.getElementById('modalImport').classList.add('open');
+    });
+    document.getElementById('fileImportInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (loadMapFromJson(reader.result)) document.getElementById('modalImport').classList.remove('open');
+      };
+      reader.readAsText(file);
+    });
+    document.getElementById('btnApplyPasteJson').addEventListener('click', () => {
+      const txt = document.getElementById('pasteImportText').value.trim();
+      if (txt && loadMapFromJson(txt)) document.getElementById('modalImport').classList.remove('open');
+    });
+
+    document.getElementById('btnResetSample').addEventListener('click', () => {
+      document.getElementById('modalConfirmReset').classList.add('open');
+    });
+    document.getElementById('btnDoResetSample').addEventListener('click', () => {
+      pushUndo();
+      state.map = createSampleMap();
+      state.selectedRoomId = state.map.rooms[0].id;
+      state.selectedEntityIndex = -1;
+      recomputeConnections();
+      syncInspector();
+      saveAutosave();
+      fitWorldCamera();
+      document.getElementById('modalConfirmReset').classList.remove('open');
+      setStatus('初期サンプルマップに戻しました');
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.closeModal).classList.remove('open');
+      });
+    });
+
+    // キーボードショートカット
+    window.addEventListener('keydown', e => {
+      if (pt.active) return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      if (e.code === 'Space') {
+        state.isSpaceDown = true;
+        canvas.style.cursor = 'grab';
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) performRedo();
+        else performUndo();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        performRedo();
+        return;
+      }
+      const k = e.key.toLowerCase();
+      if (state.mode === 'world') {
+        if (k === '1' || k === 'v' || e.key === 'Escape') setWorldTool('select');
+        else if (k === '2' || k === 'n') setWorldTool('create');
+        else if (k === '3' || k === 'c') setWorldTool('corridor');
+        else if (e.key === 'Delete' || e.key === 'Backspace') deleteSelectedRoom();
+      } else {
+        if (e.key === 'Escape') setMode('world');
+        else if (k === 'l') setRoomTool('line');
+        else if (k === 'b') setRoomTool('pen');
+        else if (k === 'r') setRoomTool('rect');
+        else if (k === 'g') setRoomTool('fill');
+        else if (k === 'e') setRoomTool('eraser');
+        else if (k === 't') setRoomTool('entity');
+      }
+    });
+
+    window.addEventListener('keyup', e => {
+      if (e.code === 'Space') {
+        state.isSpaceDown = false;
+        canvas.style.cursor = 'default';
+      }
+    });
+
+    // PC / スマホUI切り替え＆モバイル操作
+    elBtnToggleUiMode.addEventListener('click', () => {
+      applyUiMode(state.uiMode === 'mobile' ? 'desktop' : 'mobile', true);
+    });
+    document.getElementById('btnMobileMenu').addEventListener('click', () => {
+      elMobAutosaveText.textContent = elAutosaveStatus.textContent;
+      document.getElementById('modalMobileMenu').classList.add('open');
+    });
+    document.getElementById('mobBtnOpenLeft').addEventListener('click', () => {
+      openMobileDrawer(state.mobileDrawer === 'left' ? null : 'left');
+    });
+    document.getElementById('mobBtnOpenRight').addEventListener('click', () => {
+      openMobileDrawer(state.mobileDrawer === 'right' ? null : 'right');
+    });
+    document.getElementById('btnCloseLeftDrawer').addEventListener('click', () => openMobileDrawer(null));
+    document.getElementById('btnCloseRightDrawer').addEventListener('click', () => openMobileDrawer(null));
+    elDrawerBackdrop.addEventListener('click', () => openMobileDrawer(null));
+
+    document.querySelectorAll('[data-mob-world-tool]').forEach(btn => {
+      btn.addEventListener('click', () => setWorldTool(btn.dataset.mobWorldTool));
+    });
+    document.querySelectorAll('[data-mob-room-tool]').forEach(btn => {
+      btn.addEventListener('click', () => setRoomTool(btn.dataset.mobRoomTool));
+    });
+    document.querySelectorAll('[data-mob-tile]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedTileId = Number(btn.dataset.mobTile);
+        if (state.roomTool === 'entity' || state.roomTool === 'eraser') setRoomTool('line');
+        updatePaletteHighlight();
+        syncMobileBar();
+      });
+    });
+    document.getElementById('mobBtnEnterRoom').addEventListener('click', () => setMode('room'));
+    document.getElementById('mobBtnFitWorld').addEventListener('click', fitWorldCamera);
+
+    // モバイルメニュー内のボタンを既存ボタンへ委譲
+    const closeMobMenu = () => document.getElementById('modalMobileMenu').classList.remove('open');
+    document.getElementById('mobBtnZoomIn').addEventListener('click', () => { document.getElementById('btnZoomIn').click(); });
+    document.getElementById('mobBtnZoomOut').addEventListener('click', () => { document.getElementById('btnZoomOut').click(); });
+    document.getElementById('mobBtnSaveJson').addEventListener('click', () => { closeMobMenu(); saveJsonFile(); });
+    document.getElementById('mobBtnOpenImport').addEventListener('click', () => { closeMobMenu(); document.getElementById('btnOpenImport').click(); });
+    document.getElementById('mobBtnOpenPreview').addEventListener('click', () => { closeMobMenu(); document.getElementById('btnOpenPreview').click(); });
+    document.getElementById('mobBtnResetSample').addEventListener('click', () => { closeMobMenu(); document.getElementById('btnResetSample').click(); });
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      if (state.mode === 'world' && performance.now() < initialCenterUntil) {
+        centerStartRoomInWorld();
+      }
+    });
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => {
+        resizeCanvas();
+        if (state.mode === 'world' && performance.now() < initialCenterUntil) {
+          centerStartRoomInWorld();
+        }
+      });
+      ro.observe(canvasWrap);
+    }
+  }
+
+  /* =========================================================
+   * テストプレイ・エンジン（PCキー＋スマホ仮想パッド両対応）
+   * ========================================================= */
+  const ptOverlay = document.getElementById('playtestOverlay');
+  const ptCanvas = document.getElementById('playtestCanvas');
+  const ptCtx = ptCanvas.getContext('2d');
+  const ptStage = document.getElementById('playtestStage');
+  const ptRoomLabel = document.getElementById('playtestRoomLabel');
+  const ptHpLabel = document.getElementById('playtestHpLabel');
+  const ptToast = document.getElementById('playtestToast');
+
+  const pt = {
+    active: false,
+    rafId: 0,
+    lastTime: 0,
+    toastTimer: 0,
+    room: null,
+    brokenTiles: new Set(),      // "roomId:r:c"
+    collectedItems: new Set(),   // "roomId:entIdx"
+    defeatedEnemies: new Set(),  // "roomId:entIdx"
+    enemies: [],                 // 現在の部屋の動的エネミー
+    respawn: { roomId: null, x: 2, y: 2 },
+    cam: { x: 0, y: 0 },
+    player: {
+      x: 2, y: 2, w: 0.72, h: 1.4,
+      vx: 0, vy: 0,
+      facing: 1,
+      grounded: false,
+      jumpsUsed: 0,
+      hp: 5, maxHp: 5,
+      invuln: 0,
+      attackTimer: 0,
+      attackCooldown: 0,
+      dropTimer: 0,
+      doorCooldown: 0
+    },
+    input: {
+      left: false, right: false, down: false,
+      jumpHeld: false, jumpQueued: false,
+      attackQueued: false
+    }
+  };
+
+  function showPlaytestToast(msg) {
+    ptToast.textContent = msg;
+    ptToast.classList.add('show');
+    clearTimeout(pt.toastTimer);
+    pt.toastTimer = setTimeout(() => ptToast.classList.remove('show'), 1700);
+  }
+
+  function resizePlaytestCanvas() {
+    if (!pt.active) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = ptStage.getBoundingClientRect();
+    ptCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    ptCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    ptCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function getPlaytestPhysics() {
+    const jm = (state.map && state.map.jumpMetrics) || { singleH: 3.5, singleD: 4.5, doubleH: 6.5, doubleD: 7.5 };
+    const runSpeed = 8.2;
+    const singleH = Math.max(1.2, Number(jm.singleH) || 3.5);
+    const singleD = Math.max(1.5, Number(jm.singleD) || 4.5);
+    const doubleH = Math.max(singleH + 0.8, Number(jm.doubleH) || 6.5);
+    const tApex = Math.max(0.18, (singleD / runSpeed) * 0.5);
+    const gravity = (2 * singleH) / (tApex * tApex);
+    const vJump1 = gravity * tApex;
+    const vJump2 = Math.sqrt(2 * gravity * (doubleH - singleH));
+    return { runSpeed, gravity, vJump1, vJump2 };
+  }
+
+  function findStartSpawn(preferSelectedRoom = false) {
+    const rooms = state.map.rooms;
+    if (rooms.length === 0) return null;
+    if (preferSelectedRoom) {
+      const sel = getSelectedRoom();
+      if (sel) {
+        const ps = sel.entities.find(e => e.type === 'player_start');
+        if (ps) return { roomId: sel.id, x: ps.tx + 0.14, y: ps.ty - 0.45 };
+        return findSafeSpotInRoom(sel);
+      }
+    }
+    for (const r of rooms) {
+      const ps = r.entities.find(e => e.type === 'player_start');
+      if (ps) return { roomId: r.id, x: ps.tx + 0.14, y: ps.ty - 0.45 };
+    }
+    const startType = rooms.find(r => r.type === 'start') || rooms[0];
+    return findSafeSpotInRoom(startType);
+  }
+
+  function findSafeSpotInRoom(room) {
+    const cols = room.gw * UNIT_W;
+    const rows = room.gh * UNIT_H;
+    for (let r = rows - 2; r >= 2; r--) {
+      for (let c = 2; c < cols - 2; c++) {
+        const below = room.tiles[r + 1][c];
+        if ((below === 1 || below === 2) && room.tiles[r][c] === 0 && room.tiles[r - 1][c] === 0) {
+          return { roomId: room.id, x: c + 0.14, y: r - 0.45 };
+        }
+      }
+    }
+    return { roomId: room.id, x: Math.min(cols - 2, 3), y: 2 };
+  }
+
+  function ptGetTile(room, c, r) {
+    const cols = room.gw * UNIT_W;
+    const rows = room.gh * UNIT_H;
+    if (c < 0 || c >= cols || r < 0 || r >= rows) return 1;
+    const tid = room.tiles[r][c];
+    if (tid === 5 && pt.brokenTiles.has(`${room.id}:${r}:${c}`)) return 0;
+    return tid;
+  }
+
+  function loadRoomForPlaytest(roomId) {
+    const room = state.map.rooms.find(r => r.id === roomId);
+    if (!room) return false;
+    pt.room = room;
+    ptRoomLabel.textContent = room.name;
+    pt.enemies = [];
+    room.entities.forEach((ent, idx) => {
+      if ((ent.type === 'enemy' || ent.type === 'boss') && !pt.defeatedEnemies.has(`${room.id}:${idx}`)) {
+        const isBoss = ent.type === 'boss';
+        pt.enemies.push({
+          idx,
+          isBoss,
+          x: ent.tx + 0.1,
+          y: ent.ty + (isBoss ? -0.8 : 0.05),
+          w: isBoss ? 1.5 : 0.8,
+          h: isBoss ? 1.8 : 0.9,
+          vx: isBoss ? 2.4 : 2.1,
+          hp: isBoss ? 5 : 2,
+          hitFlash: 0,
+          note: ent.note || (isBoss ? 'ボス' : '敵')
+        });
+      }
+    });
+    return true;
+  }
+
+  function resetPlaytestSession(preferSelectedRoom = false) {
+    pt.brokenTiles.clear();
+    pt.collectedItems.clear();
+    pt.defeatedEnemies.clear();
+    const sp = findStartSpawn(preferSelectedRoom);
+    if (!sp) return;
+    pt.respawn = { ...sp };
+    pt.player.hp = pt.player.maxHp;
+    ptHpLabel.textContent = `HP ${pt.player.hp}/${pt.player.maxHp}`;
+    respawnPlayer();
+    showPlaytestToast(`▶ ${pt.room.name}`);
+  }
+
+  function respawnPlayer() {
+    loadRoomForPlaytest(pt.respawn.roomId);
+    const p = pt.player;
+    p.x = pt.respawn.x;
+    p.y = pt.respawn.y;
+    p.vx = 0; p.vy = 0;
+    p.grounded = false;
+    p.jumpsUsed = 0;
+    p.invuln = 0.8;
+    p.doorCooldown = 0.25;
+  }
+
+  function startPlaytest(preferSelectedRoom) {
+    if (!state.map || state.map.rooms.length === 0) {
+      setStatus('テストプレイする部屋がありません', true);
+      return;
+    }
+    openMobileDrawer(null);
+    pt.active = true;
+    ptOverlay.classList.add('open');
+    pt.input = { left: false, right: false, down: false, jumpHeld: false, jumpQueued: false, attackQueued: false };
+    resizePlaytestCanvas();
+    resetPlaytestSession(preferSelectedRoom);
+    pt.lastTime = performance.now();
+    cancelAnimationFrame(pt.rafId);
+    pt.rafId = requestAnimationFrame(playtestLoop);
+  }
+
+  function stopPlaytest() {
+    pt.active = false;
+    cancelAnimationFrame(pt.rafId);
+    ptOverlay.classList.remove('open');
+    pt.input = { left: false, right: false, down: false, jumpHeld: false, jumpQueued: false, attackQueued: false };
+    document.querySelectorAll('#playtestTouchPad .touch-btn').forEach(b => b.classList.remove('pressed'));
+  }
+
+  function tryDoorTransition(worldX, worldY, dirX, dirY) {
+    const p = pt.player;
+    const room = pt.room;
+    const gx = Math.floor(worldX / UNIT_W);
+    const gy = Math.floor(worldY / UNIT_H);
+    const nextRoom = findRoomAtGrid(gx, gy);
+    if (!nextRoom || nextRoom.id === room.id) return false;
+
+    const nx = worldX - nextRoom.gx * UNIT_W;
+    const ny = worldY - nextRoom.gy * UNIT_H;
+    const cols = nextRoom.gw * UNIT_W;
+    const rows = nextRoom.gh * UNIT_H;
+    const checkC = Math.max(0, Math.min(cols - 1, Math.floor(nx)));
+    const checkR = Math.max(0, Math.min(rows - 1, Math.floor(ny)));
+
+    // 接続先にもドアがあるか確認（少しのズレも許容して近傍1マス確認）
+    let hasDoor = false;
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (ptGetTile(nextRoom, checkC + dc, checkR + dr) === 4) hasDoor = true;
+      }
+    }
+    if (!hasDoor) return false;
+
+    loadRoomForPlaytest(nextRoom.id);
+    p.x = Math.max(0.6, Math.min(cols - p.w - 0.6, nx - p.w / 2 + dirX * 1.1));
+    p.y = Math.max(0.6, Math.min(rows - p.h - 0.6, ny - p.h / 2 + dirY * 1.0));
+    if (dirY < 0) p.vy = Math.min(p.vy, -12);
+    p.doorCooldown = 0.28;
+    showPlaytestToast(`→ ${nextRoom.name}`);
+    return true;
+  }
+
+  function getAttackBox() {
+    const p = pt.player;
+    const aw = 1.05;
+    return {
+      x: p.facing > 0 ? p.x + p.w - 0.1 : p.x - aw + 0.1,
+      y: p.y + 0.15,
+      w: aw,
+      h: p.h - 0.25
+    };
+  }
+
+  function rectsOverlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function stepPlaytest(dt) {
+    const room = pt.room;
+    if (!room) return;
+    const cols = room.gw * UNIT_W;
+    const rows = room.gh * UNIT_H;
+    const p = pt.player;
+    const phys = getPlaytestPhysics();
+
+    if (p.invuln > 0) p.invuln -= dt;
+    if (p.doorCooldown > 0) p.doorCooldown -= dt;
+    if (p.dropTimer > 0) p.dropTimer -= dt;
+    if (p.attackTimer > 0) p.attackTimer -= dt;
+    if (p.attackCooldown > 0) p.attackCooldown -= dt;
+
+    // 移動入力
+    const move = (pt.input.right ? 1 : 0) - (pt.input.left ? 1 : 0);
+    if (move !== 0) p.facing = move;
+    p.vx = move * phys.runSpeed;
+
+    // 攻撃入力（壊せる壁の破壊＆敵ダメージ）
+    if (pt.input.attackQueued && p.attackCooldown <= 0) {
+      p.attackTimer = 0.18;
+      p.attackCooldown = 0.28;
+      const box = getAttackBox();
+      // 壊せる壁チェック
+      for (let r = Math.floor(box.y); r <= Math.floor(box.y + box.h); r++) {
+        for (let c = Math.floor(box.x); c <= Math.floor(box.x + box.w); c++) {
+          if (ptGetTile(room, c, r) === 5) {
+            pt.brokenTiles.add(`${room.id}:${r}:${c}`);
+            showPlaytestToast('壊せる壁を破壊！');
+          }
+        }
+      }
+      // 敵ダメージチェック
+      for (let i = pt.enemies.length - 1; i >= 0; i--) {
+        const e = pt.enemies[i];
+        if (rectsOverlap(box, e)) {
+          e.hp--;
+          e.hitFlash = 0.18;
+          e.x += p.facing * 0.4;
+          if (e.hp <= 0) {
+            pt.defeatedEnemies.add(`${room.id}:${e.idx}`);
+            pt.enemies.splice(i, 1);
+            if (e.isBoss) showPlaytestToast(`ボス撃破: ${e.note}`);
+          }
+        }
+      }
+    }
+    pt.input.attackQueued = false;
+
+    // ジャンプ・すり抜け足場ドロップ
+    if (pt.input.jumpQueued) {
+      if (pt.input.down && p.grounded) {
+        p.dropTimer = 0.22;
+        p.grounded = false;
+        p.y += 0.08;
+      } else if (p.grounded || p.jumpsUsed < 2) {
+        p.vy = p.jumpsUsed === 0 && p.grounded ? -phys.vJump1 : -phys.vJump2;
+        p.jumpsUsed = p.grounded ? 1 : Math.min(2, p.jumpsUsed + 1);
+        p.grounded = false;
+      }
+    }
+    pt.input.jumpQueued = false;
+
+    // 重力
+    p.vy = Math.min(28, p.vy + phys.gravity * dt);
+
+    // 水平移動 & 衝突
+    p.x += p.vx * dt;
+    if (p.vx > 0) {
+      const c = Math.floor(p.x + p.w);
+      for (let r = Math.floor(p.y + 0.05); r <= Math.floor(p.y + p.h - 0.05); r++) {
+        const t = ptGetTile(room, c, r);
+        if (t === 1 || t === 5) { p.x = c - p.w - 0.001; p.vx = 0; break; }
+      }
+    } else if (p.vx < 0) {
+      const c = Math.floor(p.x);
+      for (let r = Math.floor(p.y + 0.05); r <= Math.floor(p.y + p.h - 0.05); r++) {
+        const t = ptGetTile(room, c, r);
+        if (t === 1 || t === 5) { p.x = c + 1.001; p.vx = 0; break; }
+      }
+    }
+
+    // 垂直移動 & 衝突
+    const prevBottom = p.y + p.h;
+    p.y += p.vy * dt;
+    p.grounded = false;
+    if (p.vy >= 0) {
+      const r = Math.floor(p.y + p.h);
+      for (let c = Math.floor(p.x + 0.06); c <= Math.floor(p.x + p.w - 0.06); c++) {
+        const t = ptGetTile(room, c, r);
+        if (t === 1 || t === 5 || (t === 2 && p.dropTimer <= 0 && prevBottom <= r + 0.18)) {
+          p.y = r - p.h - 0.001;
+          p.vy = 0;
+          p.grounded = true;
+          p.jumpsUsed = 0;
+          break;
+        }
+      }
+    } else {
+      const r = Math.floor(p.y);
+      for (let c = Math.floor(p.x + 0.06); c <= Math.floor(p.x + p.w - 0.06); c++) {
+        const t = ptGetTile(room, c, r);
+        if (t === 1 || t === 5) { p.y = r + 1.001; p.vy = 0; break; }
+      }
+    }
+
+    // トゲ・ドア判定
+    const c0 = Math.max(0, Math.floor(p.x + 0.05));
+    const c1 = Math.min(cols - 1, Math.floor(p.x + p.w - 0.05));
+    const r0 = Math.max(0, Math.floor(p.y + 0.05));
+    const r1 = Math.min(rows - 1, Math.floor(p.y + p.h - 0.05));
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) {
+        const t = ptGetTile(room, c, r);
+        if (t === 3 && p.invuln <= 0) {
+          p.hp = Math.max(0, p.hp - 1);
+          ptHpLabel.textContent = `HP ${p.hp}/${p.maxHp}`;
+          showPlaytestToast('トゲダメージ！');
+          if (p.hp <= 0) { p.hp = p.maxHp; ptHpLabel.textContent = `HP ${p.hp}/${p.maxHp}`; }
+          respawnPlayer();
+          return;
+        }
+        if (t === 4 && p.doorCooldown <= 0) {
+          const wx = room.gx * UNIT_W + p.x + p.w / 2;
+          const wy = room.gy * UNIT_H + p.y + p.h / 2;
+          if (c === 0 && tryDoorTransition(wx - 0.9, wy, -1, 0)) return;
+          if (c === cols - 1 && tryDoorTransition(wx + 0.9, wy, 1, 0)) return;
+          if (r === 0 && tryDoorTransition(wx, wy - 0.9, 0, -1)) return;
+          if (r === rows - 1 && tryDoorTransition(wx, wy + 0.9, 0, 1)) return;
+        }
+      }
+    }
+
+    // 静的エンティティ接触（アイテム・セーブ）
+    room.entities.forEach((ent, idx) => {
+      const box = { x: ent.tx, y: ent.ty, w: 1, h: 1 };
+      if (!rectsOverlap(p, box)) return;
+      if (ent.type === 'item' && !pt.collectedItems.has(`${room.id}:${idx}`)) {
+        pt.collectedItems.add(`${room.id}:${idx}`);
+        showPlaytestToast(`★ 取得: ${ent.note || 'アイテム'}`);
+      } else if (ent.type === 'save_point') {
+        const key = `${room.id}:${ent.tx}:${ent.ty}`;
+        if (pt.respawn._key !== key) {
+          pt.respawn = { roomId: room.id, x: ent.tx + 0.14, y: ent.ty - 0.45, _key: key };
+          p.hp = p.maxHp;
+          ptHpLabel.textContent = `HP ${p.hp}/${p.maxHp}`;
+          showPlaytestToast('セーブ＆全回復！');
+        }
+      }
+    });
+
+    // 敵パトロール＆衝突
+    for (const e of pt.enemies) {
+      if (e.hitFlash > 0) e.hitFlash -= dt;
+      e.x += e.vx * dt;
+      const frontC = Math.floor(e.vx > 0 ? e.x + e.w : e.x);
+      const footR = Math.floor(e.y + e.h + 0.15);
+      const bodyR = Math.floor(e.y + e.h * 0.5);
+      const wallHit = ptGetTile(room, frontC, bodyR);
+      const edgeAhead = ptGetTile(room, frontC, footR) === 0;
+      if (wallHit === 1 || wallHit === 4 || wallHit === 5 || edgeAhead) {
+        e.vx = -e.vx;
+      }
+      if (rectsOverlap(p, e) && p.invuln <= 0) {
+        p.hp = Math.max(0, p.hp - 1);
+        ptHpLabel.textContent = `HP ${p.hp}/${p.maxHp}`;
+        p.invuln = 1.0;
+        p.vy = -8;
+        showPlaytestToast('ダメージ！');
+        if (p.hp <= 0) {
+          p.hp = p.maxHp;
+          ptHpLabel.textContent = `HP ${p.hp}/${p.maxHp}`;
+          respawnPlayer();
+          return;
+        }
+      }
+    }
+  }
+
+  function renderPlaytest() {
+    const room = pt.room;
+    if (!room) return;
+    const w = ptCanvas.clientWidth;
+    const h = ptCanvas.clientHeight;
+    ptCtx.fillStyle = '#070b12';
+    ptCtx.fillRect(0, 0, w, h);
+
+    const cols = room.gw * UNIT_W;
+    const rows = room.gh * UNIT_H;
+    const ts = Math.max(18, Math.min(44, Math.min(w / Math.min(cols, 18), h / Math.min(rows, 11.5))));
+
+    const rw = cols * ts;
+    const rh = rows * ts;
+    let camX = rw <= w ? (w - rw) / 2 : w / 2 - (pt.player.x + pt.player.w / 2) * ts;
+    let camY = rh <= h ? (h - rh) / 2 : h / 2 - (pt.player.y + pt.player.h / 2) * ts;
+    if (rw > w) camX = Math.max(w - rw, Math.min(0, camX));
+    if (rh > h) camY = Math.max(h - rh, Math.min(0, camY));
+
+    // 部屋背景
+    ptCtx.fillStyle = '#0f1623';
+    ptCtx.fillRect(camX, camY, rw, rh);
+
+    // タイル
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const tid = ptGetTile(room, c, r);
+        if (tid !== 0) drawTileCellAt(ptCtx, tid, camX + c * ts, camY + r * ts, ts, 1.0);
+      }
+    }
+
+    // 静的エンティティ
+    room.entities.forEach((ent, idx) => {
+      if (ent.type === 'enemy' || ent.type === 'boss') return;
+      if (ent.type === 'item' && pt.collectedItems.has(`${room.id}:${idx}`)) return;
+      const meta = ENTITIES.find(e => e.type === ent.type) || ENTITIES[0];
+      const cx = camX + (ent.tx + 0.5) * ts;
+      const cy = camY + (ent.ty + 0.5) * ts;
+      ptCtx.fillStyle = meta.color;
+      ptCtx.beginPath();
+      ptCtx.arc(cx, cy, ts * 0.34, 0, Math.PI * 2);
+      ptCtx.fill();
+      ptCtx.fillStyle = '#0f141c';
+      ptCtx.font = `700 ${Math.max(10, Math.round(ts * 0.4))}px sans-serif`;
+      ptCtx.textAlign = 'center';
+      ptCtx.textBaseline = 'middle';
+      ptCtx.fillText(meta.icon, cx, cy);
+    });
+
+    // 動的エネミー
+    for (const e of pt.enemies) {
+      ptCtx.fillStyle = e.hitFlash > 0 ? '#ffffff' : (e.isBoss ? '#a855f7' : '#ef4444');
+      ptCtx.fillRect(camX + e.x * ts, camY + e.y * ts, e.w * ts, e.h * ts);
+      ptCtx.strokeStyle = '#fecaca';
+      ptCtx.lineWidth = 1.5;
+      ptCtx.strokeRect(camX + e.x * ts, camY + e.y * ts, e.w * ts, e.h * ts);
+    }
+
+    // プレイヤー
+    const p = pt.player;
+    if (p.invuln <= 0 || Math.floor(p.invuln * 14) % 2 === 0) {
+      const px = camX + p.x * ts;
+      const py = camY + p.y * ts;
+      const pw = p.w * ts;
+      const ph = p.h * ts;
+      ptCtx.fillStyle = '#38bdf8';
+      ptCtx.fillRect(px, py, pw, ph);
+      ptCtx.strokeStyle = '#e0f2fe';
+      ptCtx.lineWidth = 1.5;
+      ptCtx.strokeRect(px, py, pw, ph);
+      // 向きの目
+      ptCtx.fillStyle = '#0f141c';
+      ptCtx.fillRect(p.facing > 0 ? px + pw * 0.6 : px + pw * 0.16, py + ph * 0.22, pw * 0.22, ph * 0.18);
+    }
+
+    // 攻撃スラッシュ
+    if (p.attackTimer > 0) {
+      const ab = getAttackBox();
+      ptCtx.fillStyle = 'rgba(250, 204, 21, 0.55)';
+      ptCtx.strokeStyle = '#fef08a';
+      ptCtx.lineWidth = 2;
+      ptCtx.fillRect(camX + ab.x * ts, camY + ab.y * ts, ab.w * ts, ab.h * ts);
+      ptCtx.strokeRect(camX + ab.x * ts, camY + ab.y * ts, ab.w * ts, ab.h * ts);
+    }
+
+    // 右上ミニマップ
+    drawPlaytestMinimap(w);
+  }
+
+  function drawTileCellAt(cCtx, tid, x, y, ts, alpha) {
+    cCtx.save();
+    cCtx.globalAlpha = alpha;
+    if (tid === 1) {
+      cCtx.fillStyle = '#475569';
+      cCtx.fillRect(x, y, ts, ts);
+      cCtx.fillStyle = 'rgba(255,255,255,0.12)';
+      cCtx.fillRect(x, y, ts, Math.max(2, ts * 0.14));
+    } else if (tid === 2) {
+      cCtx.fillStyle = '#0d9488';
+      cCtx.fillRect(x, y, ts, Math.max(4, ts * 0.32));
+    } else if (tid === 3) {
+      cCtx.fillStyle = '#dc2626';
+      cCtx.beginPath();
+      cCtx.moveTo(x + ts * 0.1, y + ts);
+      cCtx.lineTo(x + ts * 0.3, y + ts * 0.25);
+      cCtx.lineTo(x + ts * 0.5, y + ts);
+      cCtx.lineTo(x + ts * 0.7, y + ts * 0.25);
+      cCtx.lineTo(x + ts * 0.9, y + ts);
+      cCtx.closePath();
+      cCtx.fill();
+    } else if (tid === 4) {
+      cCtx.fillStyle = 'rgba(16, 185, 129, 0.38)';
+      cCtx.fillRect(x, y, ts, ts);
+      cCtx.strokeStyle = '#10b981';
+      cCtx.lineWidth = 1.5;
+      cCtx.strokeRect(x + 1, y + 1, ts - 2, ts - 2);
+    } else if (tid === 5) {
+      cCtx.fillStyle = '#b45309';
+      cCtx.fillRect(x, y, ts, ts);
+      cCtx.strokeStyle = '#fef3c7';
+      cCtx.lineWidth = 1.2;
+      cCtx.beginPath();
+      cCtx.moveTo(x + ts * 0.2, y + ts * 0.2);
+      cCtx.lineTo(x + ts * 0.55, y + ts * 0.5);
+      cCtx.lineTo(x + ts * 0.4, y + ts * 0.85);
+      cCtx.stroke();
+    }
+    cCtx.restore();
+  }
+
+  function drawPlaytestMinimap(canvasW) {
+    const rooms = state.map.rooms;
+    if (rooms.length === 0) return;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    rooms.forEach(r => {
+      minX = Math.min(minX, r.gx); minY = Math.min(minY, r.gy);
+      maxX = Math.max(maxX, r.gx + r.gw); maxY = Math.max(maxY, r.gy + r.gh);
+    });
+    const mw = 112, mh = 68;
+    const ox = canvasW - mw - 10, oy = 10;
+    const cell = Math.min((mw - 12) / Math.max(1, maxX - minX), (mh - 12) / Math.max(1, maxY - minY));
+    const sx = ox + (mw - (maxX - minX) * cell) / 2;
+    const sy = oy + (mh - (maxY - minY) * cell) / 2;
+
+    ptCtx.save();
+    ptCtx.fillStyle = 'rgba(11, 16, 23, 0.72)';
+    ptCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ptCtx.lineWidth = 1;
+    ptCtx.fillRect(ox, oy, mw, mh);
+    ptCtx.strokeRect(ox, oy, mw, mh);
+    rooms.forEach(r => {
+      const isCur = pt.room && r.id === pt.room.id;
+      ptCtx.fillStyle = isCur ? '#facc15' : '#334155';
+      ptCtx.fillRect(sx + (r.gx - minX) * cell + 1, sy + (r.gy - minY) * cell + 1, r.gw * cell - 2, r.gh * cell - 2);
+    });
+    ptCtx.restore();
+  }
+
+  function playtestLoop(now) {
+    if (!pt.active) return;
+    const dt = Math.min(0.05, Math.max(0.001, (now - pt.lastTime) / 1000));
+    pt.lastTime = now;
+    stepPlaytest(dt);
+    renderPlaytest();
+    pt.rafId = requestAnimationFrame(playtestLoop);
+  }
+
+  function bindPlaytestEvents() {
+    document.getElementById('btnPlaytest').addEventListener('click', () => {
+      startPlaytest(state.mode === 'room');
+    });
+    document.getElementById('btnPlayClose').addEventListener('click', stopPlaytest);
+    document.getElementById('btnPlayRespawn').addEventListener('click', () => {
+      respawnPlayer();
+      showPlaytestToast('↺ リスポーン');
+    });
+    document.getElementById('btnPlayFromStart').addEventListener('click', () => {
+      resetPlaytestSession(false);
+    });
+    document.getElementById('btnPlayTogglePad').addEventListener('click', () => {
+      ptOverlay.classList.toggle('touch-visible');
+    });
+
+    window.addEventListener('keydown', e => {
+      if (!pt.active) return;
+      const k = e.key.toLowerCase();
+      if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' ', 'spacebar'].includes(k)) e.preventDefault();
+      if (k === 'escape') { stopPlaytest(); return; }
+      if (k === 'r') { respawnPlayer(); return; }
+      if (k === 'arrowleft' || k === 'a') pt.input.left = true;
+      if (k === 'arrowright' || k === 'd') pt.input.right = true;
+      if (k === 'arrowdown' || k === 's') pt.input.down = true;
+      if ((k === ' ' || k === 'arrowup' || k === 'w' || k === 'z') && !pt.input.jumpHeld) {
+        pt.input.jumpHeld = true;
+        pt.input.jumpQueued = true;
+      }
+      if (k === 'x' || k === 'j' || k === 'enter') pt.input.attackQueued = true;
+    });
+
+    window.addEventListener('keyup', e => {
+      if (!pt.active) return;
+      const k = e.key.toLowerCase();
+      if (k === 'arrowleft' || k === 'a') pt.input.left = false;
+      if (k === 'arrowright' || k === 'd') pt.input.right = false;
+      if (k === 'arrowdown' || k === 's') pt.input.down = false;
+      if (k === ' ' || k === 'arrowup' || k === 'w' || k === 'z') pt.input.jumpHeld = false;
+    });
+
+    // スマホ仮想タッチボタン（マルチタッチ対応）
+    document.querySelectorAll('#playtestTouchPad [data-tkey]').forEach(btn => {
+      const key = btn.dataset.tkey;
+      const press = ev => {
+        ev.preventDefault();
+        btn.classList.add('pressed');
+        if (key === 'left') pt.input.left = true;
+        else if (key === 'right') pt.input.right = true;
+        else if (key === 'down') pt.input.down = true;
+        else if (key === 'jump') { pt.input.jumpHeld = true; pt.input.jumpQueued = true; }
+        else if (key === 'attack') pt.input.attackQueued = true;
+      };
+      const release = ev => {
+        ev.preventDefault();
+        btn.classList.remove('pressed');
+        if (key === 'left') pt.input.left = false;
+        else if (key === 'right') pt.input.right = false;
+        else if (key === 'down') pt.input.down = false;
+        else if (key === 'jump') pt.input.jumpHeld = false;
+      };
+      btn.addEventListener('pointerdown', press);
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointercancel', release);
+      btn.addEventListener('pointerleave', release);
+    });
+
+    window.addEventListener('resize', resizePlaytestCanvas);
+  }
+
+  /* =========================================================
+   * 初期化
+   * ========================================================= */
+  function init() {
+    let loaded = false;
+    try {
+      const saved = localStorage.getItem(AUTOSAVE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.rooms)) {
+          state.map = parsed;
+          loaded = true;
+          elAutosaveStatus.textContent = '自動保存: 復元済';
+        }
+      }
+    } catch (e) {}
+
+    if (!loaded) {
+      state.map = createSampleMap();
+      saveAutosave();
+    }
+
+    const initialStart = findStartRoom();
+    state.selectedRoomId = initialStart ? initialStart.id : null;
+    buildPalettes();
+    bindEvents();
+    bindPlaytestEvents();
+    setWorldTool('select');
+    recomputeConnections();
+    syncInspector();
+    updateUndoRedoButtons();
+    applyUiMode(detectInitialUiMode(), false, true);
+  }
+
+  window.addEventListener('load', init);
+})();
+</script>
+</body>
+</html>
