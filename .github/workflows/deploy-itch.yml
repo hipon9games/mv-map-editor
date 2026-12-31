@@ -13,7 +13,7 @@ jobs:
       - name: Prepare dist
         run: |
           mkdir -p dist
-          cp index.html manifest.json icon.svg dist/
+          cp index.html manifest.json icon-192.png icon-512.png icon.svg dist/
       - name: Install and push via official butler
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
