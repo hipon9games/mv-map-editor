@@ -3,3 +3,4 @@
 - v0.2 (2026-12-31): 初回リポジトリ化・UI改善・スマホクイックタイル・テストプレイ対応
 - v0.3 (2026-12-31): スーパーマリオメーカー2風クラフト工房UIリデザイン・スマホ下部ドックSVGアイコン刷新・直線/矩形ツールの足場届き範囲ハイライト改善
 - CI (2026-12-31): `.github/workflows/deploy-itch.yml` を itch.io 公式 `butler` バイナリ直接実行方式へ置き換え、`workflow_dispatch` を追加
+- v0.3.1 (2026-12-31): PWA対応（`icon.svg`・`manifest.json` 追加、`index.html` に manifest / theme-color 追加、`deploy-itch.yml` の dist コピー対象に追加）
