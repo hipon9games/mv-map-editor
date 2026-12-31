@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>MV Map Editor v0.2</title>
+<title>MV Map Editor v0.3</title>
 <style>
   :root {
     --bg-app: #0f141c;
@@ -1077,6 +1077,503 @@
       transition: none !important;
     }
   }
+
+  /* =====================================================
+   * v0.3 クラフト工房テーマ（ミント外枠 × 白ぷっくり角丸 × カチンコPLAY）
+   * ===================================================== */
+  :root {
+    --craft-mint: #89d8c9;
+    --craft-mint-deep: #64bfae;
+    --craft-mint-soft: #dff7f2;
+    --craft-ink: #1e293b;
+    --craft-sub: #475569;
+    --craft-card: #ffffff;
+    --craft-card-border: #cbd5e1;
+    --craft-shadow: #94a3b8;
+    --craft-yellow: #fde047;
+    --craft-yellow-border: #eab308;
+    --craft-yellow-shadow: #ca8a04;
+    --craft-canvas: #172133;
+  }
+
+  body {
+    background: var(--craft-mint);
+    color: var(--craft-ink);
+  }
+
+  /* トップバー */
+  .topbar {
+    background: linear-gradient(180deg, #98e2d4 0%, var(--craft-mint) 100%);
+    border-bottom: 2px solid var(--craft-mint-deep);
+    height: 54px;
+    padding: 0 12px;
+  }
+
+  .brand {
+    background: #232d42;
+    color: #f8fafc;
+    padding: 5px 10px;
+    border-radius: 10px;
+    border: 2px solid #0f172a;
+    box-shadow: 0 2px 0 #0f172a;
+  }
+
+  .version-badge {
+    background: #fde047;
+    border: 1px solid #ca8a04;
+    color: #1e293b;
+    font-weight: 800;
+  }
+
+  .mode-tabs {
+    background: rgba(255, 255, 255, 0.55);
+    border: 2px solid #5cb8a8;
+    border-radius: 11px;
+    padding: 2px;
+  }
+
+  .mode-tab {
+    color: #1e293b;
+    border-radius: 8px;
+    font-weight: 700;
+    padding: 5px 12px;
+  }
+
+  .mode-tab:hover {
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .mode-tab.active {
+    background: #232d42;
+    color: #ffffff;
+    box-shadow: 0 2px 0 #0f172a;
+  }
+
+  /* ぷっくり白角丸ボタン */
+  .btn,
+  .tool-btn,
+  .palette-item {
+    background: var(--craft-card);
+    color: var(--craft-ink);
+    border: 2px solid var(--craft-card-border);
+    border-radius: 10px;
+    box-shadow: 0 2px 0 var(--craft-shadow);
+    font-weight: 600;
+    transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+  }
+
+  .btn:hover:not(:disabled),
+  .tool-btn:hover,
+  .palette-item:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+  }
+
+  .btn:active:not(:disabled),
+  .tool-btn:active,
+  .palette-item:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 var(--craft-shadow);
+  }
+
+  .btn-primary {
+    background: #3b82f6;
+    border-color: #2563eb;
+    box-shadow: 0 2px 0 #1d4ed8;
+    color: #ffffff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #2563eb;
+    border-color: #1d4ed8;
+  }
+
+  .btn-danger {
+    background: #fee2e2;
+    border-color: #f87171;
+    box-shadow: 0 2px 0 #dc2626;
+    color: #991b1b;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: #fecaca;
+    border-color: #ef4444;
+    color: #7f1d1d;
+  }
+
+  .btn-play {
+    background: #232d42;
+    border-color: #0f172a;
+    box-shadow: 0 2px 0 #0f172a;
+    color: #fde047;
+  }
+
+  .btn-play:hover:not(:disabled) {
+    background: #1e293b;
+    border-color: #0f172a;
+    color: #fef08a;
+  }
+
+  .tool-btn.active,
+  .palette-item.active {
+    background: var(--craft-yellow);
+    border-color: var(--craft-yellow-border);
+    box-shadow: 0 2px 0 var(--craft-yellow-shadow);
+    color: #1e293b;
+    font-weight: 700;
+  }
+
+  .divider-v {
+    background: var(--craft-mint-deep);
+  }
+
+  .autosave-pill {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1.5px solid var(--craft-mint-deep);
+    color: #1e293b;
+    font-weight: 600;
+  }
+
+  #zoomLabel {
+    color: #1e293b;
+    font-weight: 700;
+  }
+
+  /* 左右サイドバー（ミント外枠＋白カードセクション） */
+  .sidebar {
+    background: var(--craft-mint);
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .sidebar-left {
+    border-right: 2px solid var(--craft-mint-deep);
+  }
+
+  .sidebar-right {
+    border-left: 2px solid var(--craft-mint-deep);
+  }
+
+  .panel-section {
+    background: #f8fafc;
+    border: 2px solid var(--craft-card-border);
+    border-radius: 12px;
+    box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08);
+    padding: 10px 11px;
+    margin-bottom: 8px;
+  }
+
+  .panel-section:last-child {
+    margin-bottom: 0;
+  }
+
+  .panel-title {
+    color: #334155;
+    font-weight: 800;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+
+  .guide-box {
+    background: #eef7f5;
+    border: 1.5px solid #b5e4db;
+    color: #334155;
+    border-radius: 8px;
+  }
+
+  .guide-box strong {
+    color: #0f766e;
+  }
+
+  .form-label {
+    color: #475569;
+    font-weight: 600;
+  }
+
+  .input, .select, .textarea {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    color: #0f172a;
+    border-radius: 8px;
+  }
+
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: #0d9488;
+  }
+
+  .checkbox-row {
+    color: #334155;
+    font-weight: 600;
+  }
+
+  .legend-grid {
+    color: #334155;
+    font-weight: 600;
+  }
+
+  .warn-item {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+    font-weight: 600;
+  }
+
+  .badge-ok {
+    background: #d1fae5;
+    color: #065f46;
+    border-color: #6ee7b7;
+  }
+
+  .badge-warn {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #f87171;
+  }
+
+  /* 中央キャンバス＆ステータスバー */
+  .canvas-area {
+    background: var(--craft-canvas);
+  }
+
+  .statusbar {
+    background: #232d42;
+    border-top: 2px solid #0f172a;
+    color: #cbd5e1;
+  }
+
+  .status-mono {
+    color: #f8fafc;
+  }
+
+  .status-msg {
+    color: #fde047;
+  }
+
+  /* カチンコ風 PLAY ボタン（キャンバス左下フローティング） */
+  .clapper-play-btn {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    z-index: 40;
+    width: 82px;
+    padding: 0;
+    border: 2.5px solid #0f172a;
+    border-radius: 10px;
+    background: #232d42;
+    box-shadow: 0 4px 0 #0f172a, 0 8px 18px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+  }
+
+  .clapper-play-btn:hover {
+    background: #2c3852;
+  }
+
+  .clapper-play-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0f172a;
+  }
+
+  .clapper-top {
+    height: 15px;
+    width: 100%;
+    background: repeating-linear-gradient(
+      -55deg,
+      #f8fafc 0px,
+      #f8fafc 7px,
+      #1e293b 7px,
+      #1e293b 14px
+    );
+    border-bottom: 2px solid #0f172a;
+    display: block;
+  }
+
+  .clapper-body {
+    padding: 6px 4px 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    color: #ffffff;
+  }
+
+  .clapper-tri {
+    font-size: 16px;
+    line-height: 1;
+    color: #4ade80;
+  }
+
+  .clapper-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #f8fafc;
+  }
+
+  /* モーダル＆ドロワー（マリオメーカー風チャコール帯＋白本体） */
+  .modal {
+    background: #f8fafc;
+    border: 2.5px solid #334155;
+    border-radius: 14px;
+    color: #1e293b;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .modal-header {
+    background: #334155;
+    color: #ffffff;
+    border-bottom: none;
+  }
+
+  .modal-footer {
+    background: #f1f5f9;
+    border-top: 1.5px solid #e2e8f0;
+  }
+
+  .drawer-header {
+    background: #334155;
+    color: #ffffff;
+    border-bottom: none;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .code-area {
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+
+  /* スマホ下部ドック＆SVGアイコン */
+  .mobile-bottom-bar {
+    background: linear-gradient(180deg, #98e2d4 0%, var(--craft-mint) 100%);
+    border-top: 2px solid var(--craft-mint-deep);
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+
+  .mob-grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    overflow: visible;
+  }
+
+  .mob-grid-6 {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+    overflow: visible;
+  }
+
+  .mob-btn,
+  .mob-tile-chip {
+    background: #ffffff;
+    color: #1e293b;
+    border: 2px solid #cbd5e1;
+    border-radius: 11px;
+    box-shadow: 0 2.5px 0 #94a3b8;
+    font-weight: 700;
+    transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+  }
+
+  .mob-btn:active,
+  .mob-tile-chip:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 #94a3b8;
+  }
+
+  .mob-icon-btn {
+    flex-direction: column;
+    min-height: 46px;
+    padding: 4px 2px;
+    gap: 2px;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+
+  .mob-tile-chip {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 44px;
+    padding: 3px 2px;
+    gap: 1px;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+
+  .ui-ico {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .ui-ico-tile {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  .mob-btn.active,
+  .mob-tile-chip.active {
+    background: var(--craft-yellow);
+    border-color: var(--craft-yellow-border);
+    box-shadow: 0 2.5px 0 var(--craft-yellow-shadow);
+    color: #1e293b;
+  }
+
+  .mob-btn-primary {
+    background: #e0f2fe;
+    border-color: #38bdf8;
+    box-shadow: 0 2.5px 0 #0284c7;
+    color: #0c4a6e;
+  }
+
+  body.ui-mobile .sidebar {
+    background: #f8fafc;
+    padding: 0 0 env(safe-area-inset-bottom);
+    border-top: 2px solid #334155;
+  }
+
+  body.ui-mobile .sidebar .panel-section {
+    margin: 8px;
+  }
+
+  body.ui-mobile .clapper-play-btn {
+    left: 10px;
+    bottom: 10px;
+    width: 68px;
+  }
+
+  body.ui-mobile .clapper-top {
+    height: 12px;
+  }
+
+  body.ui-mobile .clapper-body {
+    padding: 4px 2px 5px;
+  }
+
+  body.ui-mobile .clapper-tri {
+    font-size: 14px;
+  }
+
+  body.ui-mobile .clapper-label {
+    font-size: 10px;
+  }
+
+  body.ui-mobile #btnPlaytest {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .tool-btn, .palette-item, .mob-btn, .mob-tile-chip, .clapper-play-btn {
+      transition: none !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1087,7 +1584,7 @@
       <div class="brand">
         <span class="desktop-only">MV Map Editor</span>
         <span class="mobile-only">MV</span>
-        <span class="version-badge">v0.2</span>
+        <span class="version-badge">v0.3</span>
       </div>
       <div class="mode-tabs">
         <button id="tabWorld" class="mode-tab active" type="button"><span class="desktop-only">全体マップ (World)</span><span class="mobile-only">全体</span></button>
@@ -1210,6 +1707,13 @@
     <main class="canvas-area">
       <div class="canvas-wrap" id="canvasWrap">
         <canvas id="editorCanvas"></canvas>
+        <button id="btnClapperPlay" class="clapper-play-btn" type="button" title="テストプレイ開始">
+          <span class="clapper-top" aria-hidden="true"></span>
+          <span class="clapper-body">
+            <span class="clapper-tri">▶</span>
+            <span class="clapper-label">PLAY</span>
+          </span>
+        </button>
       </div>
       <footer class="statusbar">
         <div class="status-left">
@@ -1359,38 +1863,86 @@
   <!-- モバイル用ボトム操作バー -->
   <nav id="mobileBottomBar" class="mobile-bottom-bar" aria-label="モバイル操作バー">
     <!-- 全体マップ用 -->
-    <div id="mobWorldRow" class="mob-row">
-      <button class="mob-btn active" data-mob-world-tool="select" type="button">移動</button>
-      <button class="mob-btn" data-mob-world-tool="create" type="button">部屋作成</button>
-      <button class="mob-btn" data-mob-world-tool="corridor" type="button">通路</button>
-      <button id="mobBtnEnterRoom" class="mob-btn mob-btn-primary" type="button">編集</button>
-      <button id="mobBtnFitWorld" class="mob-btn" type="button">全体</button>
+    <div id="mobWorldRow" class="mob-row mob-grid-5">
+      <button class="mob-btn mob-icon-btn active" data-mob-world-tool="select" type="button">
+        <svg viewBox="0 0 24 24" class="ui-ico"><path d="M5 3l14 9-6 1.5L10.5 20z" fill="#334155" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>移動</span>
+      </button>
+      <button class="mob-btn mob-icon-btn" data-mob-world-tool="create" type="button">
+        <svg viewBox="0 0 24 24" class="ui-ico"><rect x="4" y="4" width="12" height="12" rx="2" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8"/><path d="M17 13v6M14 16h6" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span>部屋作成</span>
+      </button>
+      <button class="mob-btn mob-icon-btn" data-mob-world-tool="corridor" type="button">
+        <svg viewBox="0 0 24 24" class="ui-ico"><rect x="3" y="13" width="6" height="6" rx="1.5" fill="#d1fae5" stroke="#1e293b" stroke-width="1.7"/><rect x="15" y="5" width="6" height="6" rx="1.5" fill="#d1fae5" stroke="#1e293b" stroke-width="1.7"/><path d="M9 15l6-6" stroke="#059669" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span>通路</span>
+      </button>
+      <button id="mobBtnEnterRoom" class="mob-btn mob-icon-btn mob-btn-primary" type="button">
+        <svg viewBox="0 0 24 24" class="ui-ico"><path d="M4 20h4l10-10-4-4L4 16v4z" fill="#fef08a" stroke="#1e293b" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span>編集</span>
+      </button>
+      <button id="mobBtnFitWorld" class="mob-btn mob-icon-btn" type="button">
+        <svg viewBox="0 0 24 24" class="ui-ico"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>全体</span>
+      </button>
     </div>
     <!-- 部屋編集用：クイックタイル切替 -->
-    <div id="mobQuickTilesRow" class="mob-quick-tiles" style="display:none;">
-      <button class="mob-tile-chip active" data-mob-tile="1" type="button"><span class="mob-swatch" style="background:#475569;"></span>壁</button>
-      <button class="mob-tile-chip" data-mob-tile="2" type="button"><span class="mob-swatch" style="background:#0d9488;"></span>足場</button>
-      <button class="mob-tile-chip" data-mob-tile="3" type="button"><span class="mob-swatch" style="background:#dc2626;"></span>トゲ</button>
-      <button class="mob-tile-chip" data-mob-tile="4" type="button"><span class="mob-swatch" style="background:#10b981;"></span>ドア</button>
-      <button class="mob-tile-chip" data-mob-tile="5" type="button"><span class="mob-swatch" style="background:#b45309;"></span>壊壁</button>
+    <div id="mobQuickTilesRow" class="mob-quick-tiles mob-grid-5" style="display:none;">
+      <button class="mob-tile-chip active" data-mob-tile="1" type="button" title="壁 / 床">
+        <svg viewBox="0 0 24 24" class="ui-ico-tile"><rect x="2" y="3" width="20" height="18" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/><path d="M2 9h20M2 15h20M12 3v6M7 9v6M17 9v6M12 15v6" stroke="#334155" stroke-width="1.5"/></svg>
+        <span>壁</span>
+      </button>
+      <button class="mob-tile-chip" data-mob-tile="2" type="button" title="すり抜け足場">
+        <svg viewBox="0 0 24 24" class="ui-ico-tile"><rect x="2" y="7" width="20" height="7" rx="2.5" fill="#2dd4bf" stroke="#0f766e" stroke-width="1.8"/><path d="M6 14l2-3M12 14l2-3M18 14l-2-3" stroke="#0f766e" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>足場</span>
+      </button>
+      <button class="mob-tile-chip" data-mob-tile="3" type="button" title="トゲ">
+        <svg viewBox="0 0 24 24" class="ui-ico-tile"><path d="M2 19L6 6l4 13 3-13 4 13 3-13 2 13z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>トゲ</span>
+      </button>
+      <button class="mob-tile-chip" data-mob-tile="4" type="button" title="出入り口ドア">
+        <svg viewBox="0 0 24 24" class="ui-ico-tile"><path d="M5 20V9a7 7 0 0114 0v11z" fill="#34d399" stroke="#065f46" stroke-width="1.8"/><path d="M12 3v17" stroke="#065f46" stroke-width="1.4"/><circle cx="15" cy="13" r="1.4" fill="#fef08a"/></svg>
+        <span>ドア</span>
+      </button>
+      <button class="mob-tile-chip" data-mob-tile="5" type="button" title="壊せる壁">
+        <svg viewBox="0 0 24 24" class="ui-ico-tile"><rect x="2" y="3" width="20" height="18" rx="2" fill="#d97706" stroke="#78350f" stroke-width="1.8"/><path d="M7 4l4 6-3 4 5 6M16 5l-2 5 4 3" fill="none" stroke="#fef3c7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>壊壁</span>
+      </button>
     </div>
-    <!-- 部屋編集用 -->
-    <div id="mobRoomRow" class="mob-row" style="display:none;">
-      <button class="mob-btn active" data-mob-room-tool="line" type="button">直線</button>
-      <button class="mob-btn" data-mob-room-tool="pen" type="button">ペン</button>
-      <button class="mob-btn" data-mob-room-tool="rect" type="button">矩形</button>
-      <button class="mob-btn" data-mob-room-tool="fill" type="button">塗潰</button>
-      <button class="mob-btn" data-mob-room-tool="eraser" type="button">消</button>
-      <button class="mob-btn" data-mob-room-tool="entity" type="button">★</button>
+    <!-- 部屋編集用：描画ツール -->
+    <div id="mobRoomRow" class="mob-row mob-grid-6" style="display:none;">
+      <button class="mob-btn mob-icon-btn active" data-mob-room-tool="line" type="button">
+        <svg viewBox="0 0 24 24" class="ui-ico"><path d="M5 19L19 5" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/><circle cx="5" cy="19" r="2.3" fill="#fff" stroke="#1e293b" stroke-width="1.8"/><circle cx="19" cy="5" r="2.3" fill="#fff" stroke="#1e293b" stroke-width="1.8"/></svg>
+        <span>直線</span>
+      </button>
+      <button class="mob-btn mob-icon-btn" data-mob-room-tool="pen" type="button">
+        <svg viewBox="0 0 24 24" class="ui-ico"><path d="M4 20l3.5-1L19 7.5 16.5 5 5 16.5z" fill="#60a5fa" stroke="#1e293b" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span>ペン</span>
+      </button>
+      <button class="mob-btn mob-icon-btn" data-mob-room-tool="rect" type="button">
+        <svg viewBox="0 0 24 24" class="ui-ico"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="#ef4444" stroke-width="2.4"/></svg>
+        <span>矩形</span>
+      </button>
+      <button class="mob-btn mob-icon-btn" data-mob-room-tool="fill" type="button">
+        <svg viewBox="0 0 24 24" class="ui-ico"><path d="M4 13l7-7 7 7-7 7z" fill="#93c5fd" stroke="#1e293b" stroke-width="1.7" stroke-linejoin="round"/><path d="M19 15c1.5 2 1.5 4 0 5s-3 0-3-2 1.5-3 3-3z" fill="#3b82f6"/></svg>
+        <span>塗潰</span>
+      </button>
+      <button class="mob-btn mob-icon-btn" data-mob-room-tool="eraser" type="button">
+        <svg viewBox="0 0 24 24" class="ui-ico"><path d="M6 19h12M4 14l7-7 8 8-4 4H9z" fill="#fda4af" stroke="#1e293b" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span>消</span>
+      </button>
+      <button class="mob-btn mob-icon-btn" data-mob-room-tool="entity" type="button">
+        <svg viewBox="0 0 24 24" class="ui-ico"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" fill="#facc15" stroke="#a16207" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>配置</span>
+      </button>
     </div>
     <!-- 共通ドロワー＆現在パレット表示 -->
     <div class="mob-row">
       <button id="mobBtnOpenLeft" class="mob-btn mob-btn-grow" type="button">
         <span id="mobCurrentSwatch" class="mob-swatch" style="background:#475569;"></span>
-        <span id="mobLeftBtnLabel">ツール・パレット</span>
+        <span id="mobLeftBtnLabel">全パレット・ツール</span>
       </button>
       <button id="mobBtnOpenRight" class="mob-btn mob-btn-grow" type="button">
-        <span>プロパティ</span>
+        <span>部屋プロパティ</span>
         <span id="mobWarnBadge" class="mob-badge" style="display:none;">0</span>
       </button>
     </div>
@@ -1985,7 +2537,7 @@
 
     return {
       format: 'metroidvania-map-v1',
-      editorVersion: 'v0.2',
+      editorVersion: 'v0.3',
       unitWidth: UNIT_W,
       unitHeight: UNIT_H,
       tileSize: TILE_SIZE,
@@ -2840,7 +3392,7 @@
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#0b1017';
+    ctx.fillStyle = '#172133';
     ctx.fillRect(0, 0, w, h);
 
     if (state.mode === 'world') renderWorldView(w, h);
@@ -2858,7 +3410,7 @@
     const startRow = Math.floor(-cam.y / ch) - 1;
     const endRow = Math.ceil((h - cam.y) / ch) + 1;
 
-    ctx.strokeStyle = '#18212f';
+    ctx.strokeStyle = '#24334b';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let c = startCol; c <= endCol; c++) {
@@ -3109,13 +3661,14 @@
       }
     }
 
-    // 直線プレビュー
+    // 直線プレビュー（足場全体の到達高さに応じてハイライト）
     const p = state.pointer;
     if (state.roomTool === 'line' && p.lineStart && p.lineEnd) {
       const cells = getLineCells(p.lineStart.tx, p.lineStart.ty, p.lineEnd.tx, p.lineEnd.ty);
-      ctx.fillStyle = 'rgba(59, 130, 246, 0.34)';
-      ctx.strokeStyle = '#60a5fa';
-      ctx.lineWidth = 1.5;
+      const reach = getPreviewReachStyle(room, cells);
+      ctx.fillStyle = reach.fill;
+      ctx.strokeStyle = reach.stroke;
+      ctx.lineWidth = reach.lineWidth;
       cells.forEach(c => {
         ctx.fillRect(cam.x + c.tx * ts, cam.y + c.ty * ts, ts, ts);
         ctx.strokeRect(cam.x + c.tx * ts + 0.5, cam.y + c.ty * ts + 0.5, ts - 1, ts - 1);
@@ -3124,18 +3677,23 @@
         `直線: ${cells.length}マス`,
         cam.x + (p.lineEnd.tx + 0.5) * ts,
         cam.y + p.lineEnd.ty * ts - 14,
-        '#3b82f6'
+        reach.labelBorder
       );
     }
 
-    // 矩形塗りプレビュー
+    // 矩形塗りプレビュー（足場全体の到達高さに応じてハイライト）
     if (state.roomTool === 'rect' && p.rectStart && p.rectEnd) {
       const x0 = Math.min(p.rectStart.tx, p.rectEnd.tx);
       const x1 = Math.max(p.rectStart.tx, p.rectEnd.tx);
       const y0 = Math.min(p.rectStart.ty, p.rectEnd.ty);
       const y1 = Math.max(p.rectStart.ty, p.rectEnd.ty);
-      ctx.fillStyle = 'rgba(59, 130, 246, 0.3)';
-      ctx.strokeStyle = '#3b82f6';
+      const rectCells = [];
+      for (let ry = y0; ry <= y1; ry++) {
+        for (let rx = x0; rx <= x1; rx++) rectCells.push({ tx: rx, ty: ry });
+      }
+      const reach = getPreviewReachStyle(room, rectCells);
+      ctx.fillStyle = reach.fill;
+      ctx.strokeStyle = reach.stroke;
       ctx.lineWidth = 2;
       ctx.fillRect(cam.x + x0 * ts, cam.y + y0 * ts, (x1 - x0 + 1) * ts, (y1 - y0 + 1) * ts);
       ctx.strokeRect(cam.x + x0 * ts, cam.y + y0 * ts, (x1 - x0 + 1) * ts, (y1 - y0 + 1) * ts);
@@ -3269,6 +3827,31 @@
     });
   }
 
+  function isStandableTileId(tid) {
+    return tid === 1 || tid === 2 || tid === 5;
+  }
+
+  function getPreviewReachStyle(room, cells) {
+    const normal = { fill: 'rgba(59, 130, 246, 0.34)', stroke: '#60a5fa', labelBorder: '#3b82f6', lineWidth: 1.5 };
+    if (!state.showJumpGuide || !isStandableTileId(state.selectedTileId) || !cells.length) return normal;
+    const jm = state.map.jumpMetrics || { singleH: 3.5, singleD: 4.5, doubleH: 6.5, doubleD: 7.5 };
+    let minH = Infinity;
+    for (const c of cells) {
+      const floorRow = findFloorBelow(room, c.tx, c.ty);
+      if (floorRow >= 0) {
+        minH = Math.min(minH, floorRow - c.ty);
+      }
+    }
+    if (minH === Infinity) return normal;
+    if (minH > jm.doubleH) {
+      return { fill: 'rgba(239, 68, 68, 0.38)', stroke: '#ef4444', labelBorder: '#ef4444', lineWidth: 2 };
+    }
+    if (minH > jm.singleH) {
+      return { fill: 'rgba(250, 204, 21, 0.34)', stroke: '#facc15', labelBorder: '#facc15', lineWidth: 2 };
+    }
+    return normal;
+  }
+
   function findFloorBelow(room, tx, ty) {
     const rows = room.gh * UNIT_H;
     for (let r = ty + 1; r < rows; r++) {
@@ -3315,21 +3898,25 @@
       ctx.arc(footX, footY, Math.max(2.5, ts * 0.12), 0, Math.PI * 2);
       ctx.fill();
 
-      // 真下の床からの到達判定でカーソルをハイライト
-      const cx = cam.x + hx * ts;
-      const cy = cam.y + hy * ts;
-      if (heightFromFloor > jm.doubleH) {
-        ctx.fillStyle = 'rgba(239, 68, 68, 0.36)';
-        ctx.strokeStyle = '#ef4444';
-        ctx.lineWidth = 2.5;
-        ctx.fillRect(cx, cy, ts, ts);
-        ctx.strokeRect(cx, cy, ts, ts);
-      } else if (heightFromFloor > jm.singleH) {
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.24)';
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 2;
-        ctx.fillRect(cx, cy, ts, ts);
-        ctx.strokeRect(cx, cy, ts, ts);
+      // ドラッグプレビュー中は設置予定足場全体でハイライトするため、非ドラッグ時のみ単一カーソルをハイライト
+      const p = state.pointer;
+      const isDraggingPreview = (state.roomTool === 'line' && p.lineStart && p.lineEnd) || (state.roomTool === 'rect' && p.rectStart && p.rectEnd);
+      if (!isDraggingPreview && isStandableTileId(state.selectedTileId)) {
+        const cx = cam.x + hx * ts;
+        const cy = cam.y + hy * ts;
+        if (heightFromFloor > jm.doubleH) {
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.36)';
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(cx, cy, ts, ts);
+          ctx.strokeRect(cx, cy, ts, ts);
+        } else if (heightFromFloor > jm.singleH) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.32)';
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2;
+          ctx.fillRect(cx, cy, ts, ts);
+          ctx.strokeRect(cx, cy, ts, ts);
+        }
       }
     }
 
@@ -3880,7 +4467,7 @@
       pushUndo();
       state.map = {
         format: parsed.format || 'metroidvania-map-v1',
-        editorVersion: 'v0.2',
+        editorVersion: 'v0.3',
         unitWidth: parsed.unitWidth || UNIT_W,
         unitHeight: parsed.unitHeight || UNIT_H,
         tileSize: parsed.tileSize || TILE_SIZE,
@@ -4812,6 +5399,12 @@
     document.getElementById('btnPlaytest').addEventListener('click', () => {
       startPlaytest(state.mode === 'room');
     });
+    const elClapperPlay = document.getElementById('btnClapperPlay');
+    if (elClapperPlay) {
+      elClapperPlay.addEventListener('click', () => {
+        startPlaytest(state.mode === 'room');
+      });
+    }
     document.getElementById('btnPlayClose').addEventListener('click', stopPlaytest);
     document.getElementById('btnPlayRespawn').addEventListener('click', () => {
       respawnPlayer();
