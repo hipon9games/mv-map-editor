@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>MV Map Editor v0.4</title>
+<title>MV Map Editor v0.5</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1a2233">
 <style>
@@ -880,14 +880,15 @@
   }
 
   .playtest-header {
-    height: 44px;
-    padding: env(safe-area-inset-top) 10px 0;
+    min-height: 44px;
+    padding: calc(env(safe-area-inset-top) + 4px) 10px 4px;
     background: var(--bg-panel);
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px 8px;
     flex-shrink: 0;
     font-size: 12px;
   }
@@ -895,8 +896,30 @@
   .playtest-header-group {
     display: flex;
     align-items: center;
-    gap: 6px;
+    flex-wrap: wrap;
+    gap: 5px;
     min-width: 0;
+  }
+
+  .pt-toggle {
+    background: #1f2937;
+    border-color: #374151;
+    color: #9ca3af;
+    font-weight: 700;
+    padding: 3px 7px;
+    font-size: 11px;
+  }
+
+  .pt-toggle.is-on {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: #38bdf8;
+    color: #e0f2fe;
+  }
+
+  .pt-toggle-trail.is-on {
+    background: rgba(250, 204, 21, 0.2);
+    border-color: #facc15;
+    color: #fef08a;
   }
 
   .playtest-room-label {
@@ -1023,6 +1046,28 @@
     font-size: 18px;
     background: rgba(245, 158, 11, 0.42);
     border-color: rgba(251, 191, 36, 0.65);
+  }
+
+  .touch-btn-slide {
+    width: 52px;
+    height: 52px;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    background: rgba(6, 182, 212, 0.36);
+    border-color: rgba(34, 211, 238, 0.65);
+  }
+
+  .touch-btn-slide.pressed {
+    background: rgba(6, 182, 212, 0.78);
+    border-color: #a5f3fc;
+  }
+
+  .touch-btn-slide.is-disabled {
+    opacity: 0.32;
+    filter: grayscale(0.8);
+    background: rgba(31, 41, 55, 0.45);
+    border-color: rgba(100, 116, 139, 0.4);
+    color: #94a3b8;
   }
 
   .touch-btn-sm {
@@ -1852,7 +1897,7 @@
       <div class="brand">
         <span class="desktop-only">MV Map Editor</span>
         <span class="mobile-only">MV</span>
-        <span class="version-badge">v0.4</span>
+        <span class="version-badge">v0.5</span>
       </div>
       <div class="mode-tabs">
         <button id="tabWorld" class="mode-tab active" type="button"><span class="desktop-only">全体マップ (World)</span><span class="mobile-only">全体</span></button>
@@ -2347,6 +2392,10 @@
         <span id="playtestHpLabel" class="status-mono" style="color:#fca5a5;">HP 5/5</span>
       </div>
       <div class="playtest-header-group">
+        <button id="btnPlayToggleDoubleJump" class="btn btn-sm pt-toggle is-on" type="button" aria-pressed="true" title="2段ジャンプON/OFF">2段J</button>
+        <button id="btnPlayToggleSlide" class="btn btn-sm pt-toggle is-on" type="button" aria-pressed="true" title="スライディングON/OFF">SLIDE</button>
+        <button id="btnPlayToggleTrail" class="btn btn-sm pt-toggle pt-toggle-trail is-on" type="button" aria-pressed="true" title="ジャンプ軌跡表示ON/OFF">軌跡</button>
+        <button id="btnPlayEditCurrent" class="btn btn-sm" type="button" title="この部屋をすぐ編集">✎ 編集</button>
         <button id="btnPlayFromStart" class="btn btn-sm desktop-only" type="button">スタートから</button>
         <button id="btnPlayRespawn" class="btn btn-sm" type="button">↺</button>
         <button id="btnPlayTogglePad" class="btn btn-sm" type="button" title="仮想ボタン表示切替">🎮</button>
@@ -2356,7 +2405,7 @@
     <div class="playtest-stage" id="playtestStage">
       <canvas id="playtestCanvas"></canvas>
       <div id="playtestToast" class="playtest-toast"></div>
-      <div class="playtest-hint">← → / A D: 移動　Space / ↑ / Z: ジャンプ（二段OK）　↓+J: すり抜け　X / J: 攻撃(壁破壊)　R: 復活　Esc: 終了</div>
+      <div class="playtest-hint">← → / A D: 移動　Space / ↑ / Z: ジャンプ　Shift / C / 通常床上↓+J: スライディング　すり抜け床上↓+J: 降りる　X / J: 攻撃(壁破壊)　R: 復活　Esc: 終了</div>
       <div class="touch-pad" id="playtestTouchPad">
         <div class="touch-cluster">
           <button class="touch-btn" data-tkey="left" type="button">◀</button>
@@ -2364,6 +2413,7 @@
           <button class="touch-btn" data-tkey="right" type="button">▶</button>
         </div>
         <div class="touch-cluster">
+          <button class="touch-btn touch-btn-slide" data-tkey="slide" type="button">SLIDE</button>
           <button class="touch-btn touch-btn-atk" data-tkey="attack" type="button">⚔</button>
           <button class="touch-btn touch-btn-jump" data-tkey="jump" type="button">JUMP</button>
         </div>
@@ -2877,7 +2927,7 @@
 
     return {
       format: 'metroidvania-map-v1',
-      editorVersion: 'v0.4',
+      editorVersion: 'v0.5',
       unitWidth: UNIT_W,
       unitHeight: UNIT_H,
       tileSize: TILE_SIZE,
@@ -5021,7 +5071,7 @@
       pushUndo();
       state.map = {
         format: parsed.format || 'metroidvania-map-v1',
-        editorVersion: 'v0.4',
+        editorVersion: 'v0.5',
         unitWidth: parsed.unitWidth || UNIT_W,
         unitHeight: parsed.unitHeight || UNIT_H,
         tileSize: parsed.tileSize || TILE_SIZE,
@@ -5412,6 +5462,11 @@
     lastTime: 0,
     toastTimer: 0,
     room: null,
+    abilities: { doubleJump: true, slide: true },
+    showTrail: true,
+    trail: [],                   // 現在の空中ジャンプ軌跡 [{x, y, jumpStage}]
+    lastTrail: [],               // 直前のジャンプ軌跡（残像）
+    trailSampleTimer: 0,
     brokenTiles: new Set(),      // "roomId:r:c"
     collectedItems: new Set(),   // "roomId:entIdx"
     defeatedEnemies: new Set(),  // "roomId:entIdx"
@@ -5420,10 +5475,14 @@
     cam: { x: 0, y: 0 },
     player: {
       x: 2, y: 2, w: 0.72, h: 1.4,
+      standH: 1.4, slideH: 0.72,
       vx: 0, vy: 0,
       facing: 1,
       grounded: false,
       jumpsUsed: 0,
+      sliding: false,
+      slideTimer: 0,
+      slideCooldown: 0,
       hp: 5, maxHp: 5,
       invuln: 0,
       attackTimer: 0,
@@ -5434,9 +5493,34 @@
     input: {
       left: false, right: false, down: false,
       jumpHeld: false, jumpQueued: false,
-      attackQueued: false
+      attackQueued: false,
+      slideQueued: false
     }
   };
+
+  function syncPlaytestToggles() {
+    const djBtn = document.getElementById('btnPlayToggleDoubleJump');
+    const slBtn = document.getElementById('btnPlayToggleSlide');
+    const trBtn = document.getElementById('btnPlayToggleTrail');
+    const padSlide = document.querySelector('#playtestTouchPad [data-tkey="slide"]');
+    if (djBtn) {
+      djBtn.classList.toggle('is-on', pt.abilities.doubleJump);
+      djBtn.setAttribute('aria-pressed', String(pt.abilities.doubleJump));
+    }
+    if (slBtn) {
+      slBtn.classList.toggle('is-on', pt.abilities.slide);
+      slBtn.setAttribute('aria-pressed', String(pt.abilities.slide));
+    }
+    if (trBtn) {
+      trBtn.classList.toggle('is-on', pt.showTrail);
+      trBtn.setAttribute('aria-pressed', String(pt.showTrail));
+    }
+    if (padSlide) {
+      padSlide.classList.toggle('is-disabled', !pt.abilities.slide);
+      padSlide.setAttribute('aria-disabled', String(!pt.abilities.slide));
+      if (!pt.abilities.slide) padSlide.classList.remove('pressed');
+    }
+  }
 
   function showPlaytestToast(msg) {
     ptToast.textContent = msg;
@@ -5514,6 +5598,9 @@
     if (!room) return false;
     pt.room = room;
     ptRoomLabel.textContent = room.name;
+    pt.trail = [];
+    pt.lastTrail = [];
+    pt.trailSampleTimer = 0;
     pt.enemies = [];
     room.entities.forEach((ent, idx) => {
       if ((ent.type === 'enemy' || ent.type === 'boss') && !pt.defeatedEnemies.has(`${room.id}:${idx}`)) {
@@ -5553,6 +5640,10 @@
     const p = pt.player;
     p.x = pt.respawn.x;
     p.y = pt.respawn.y;
+    p.h = p.standH;
+    p.sliding = false;
+    p.slideTimer = 0;
+    p.slideCooldown = 0;
     p.vx = 0; p.vy = 0;
     p.grounded = false;
     p.jumpsUsed = 0;
@@ -5568,7 +5659,8 @@
     openMobileDrawer(null);
     pt.active = true;
     ptOverlay.classList.add('open');
-    pt.input = { left: false, right: false, down: false, jumpHeld: false, jumpQueued: false, attackQueued: false };
+    pt.input = { left: false, right: false, down: false, jumpHeld: false, jumpQueued: false, attackQueued: false, slideQueued: false };
+    syncPlaytestToggles();
     resizePlaytestCanvas();
     resetPlaytestSession(preferSelectedRoom);
     pt.lastTime = performance.now();
@@ -5580,7 +5672,7 @@
     pt.active = false;
     cancelAnimationFrame(pt.rafId);
     ptOverlay.classList.remove('open');
-    pt.input = { left: false, right: false, down: false, jumpHeld: false, jumpQueued: false, attackQueued: false };
+    pt.input = { left: false, right: false, down: false, jumpHeld: false, jumpQueued: false, attackQueued: false, slideQueued: false };
     document.querySelectorAll('#playtestTouchPad .touch-btn').forEach(b => b.classList.remove('pressed'));
   }
 
@@ -5632,6 +5724,42 @@
     return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   }
 
+  function getGroundSurface(room, p) {
+    let onSolid = false;
+    let onOneWay = false;
+    const footR = Math.floor(p.y + p.h + 0.08);
+    for (let c = Math.floor(p.x + 0.06); c <= Math.floor(p.x + p.w - 0.06); c++) {
+      const t = ptGetTile(room, c, footR);
+      if (t === 1 || t === 5) onSolid = true;
+      else if (t === 2) onOneWay = true;
+    }
+    return { onSolid, onOneWay };
+  }
+
+  function canStandUp(room, p) {
+    const topY = p.y - (p.standH - p.slideH);
+    const r0 = Math.floor(topY + 0.05);
+    const r1 = Math.floor(p.y - 0.001);
+    const c0 = Math.floor(p.x + 0.06);
+    const c1 = Math.floor(p.x + p.w - 0.06);
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) {
+        const t = ptGetTile(room, c, r);
+        if (t === 1 || t === 5) return false;
+      }
+    }
+    return true;
+  }
+
+  function startPlayerSlide(p, phys) {
+    p.y += p.standH - p.slideH;
+    p.h = p.slideH;
+    p.sliding = true;
+    p.slideTimer = 0.34;
+    p.slideCooldown = 0.45;
+    p.vx = p.facing * phys.runSpeed * 1.45;
+  }
+
   function stepPlaytest(dt) {
     const room = pt.room;
     if (!room) return;
@@ -5645,11 +5773,20 @@
     if (p.dropTimer > 0) p.dropTimer -= dt;
     if (p.attackTimer > 0) p.attackTimer -= dt;
     if (p.attackCooldown > 0) p.attackCooldown -= dt;
+    if (p.slideCooldown > 0) p.slideCooldown -= dt;
+    if (p.sliding) {
+      if (p.slideTimer > 0) p.slideTimer -= dt;
+      if (p.slideTimer <= 0 && canStandUp(room, p)) {
+        p.y -= p.standH - p.slideH;
+        p.h = p.standH;
+        p.sliding = false;
+        p.slideTimer = 0;
+      }
+    }
 
     // 移動入力
     const move = (pt.input.right ? 1 : 0) - (pt.input.left ? 1 : 0);
-    if (move !== 0) p.facing = move;
-    p.vx = move * phys.runSpeed;
+    if (move !== 0 && !(p.sliding && p.slideTimer > 0)) p.facing = move;
 
     // 攻撃入力（壊せる壁の破壊＆敵ダメージ）
     if (pt.input.attackQueued && p.attackCooldown <= 0) {
@@ -5682,19 +5819,50 @@
     }
     pt.input.attackQueued = false;
 
-    // ジャンプ・すり抜け足場ドロップ
+    // スライディング専用入力（Shift / C / SLIDEボタン）
+    if (pt.input.slideQueued) {
+      if (pt.abilities.slide && p.grounded && !p.sliding && p.slideCooldown <= 0) {
+        startPlayerSlide(p, phys);
+      }
+    }
+    pt.input.slideQueued = false;
+
+    // ジャンプ・すり抜け足場ドロップ・通常床上↓+ジャンプでのスライディング
     if (pt.input.jumpQueued) {
       if (pt.input.down && p.grounded) {
-        p.dropTimer = 0.22;
-        p.grounded = false;
-        p.y += 0.08;
-      } else if (p.grounded || p.jumpsUsed < 2) {
-        p.vy = p.jumpsUsed === 0 && p.grounded ? -phys.vJump1 : -phys.vJump2;
-        p.jumpsUsed = p.grounded ? 1 : Math.min(2, p.jumpsUsed + 1);
-        p.grounded = false;
+        const { onSolid, onOneWay } = getGroundSurface(room, p);
+        if (onOneWay && !onSolid) {
+          p.dropTimer = 0.22;
+          p.grounded = false;
+          p.y += 0.08;
+        } else if (pt.abilities.slide && !p.sliding && p.slideCooldown <= 0) {
+          startPlayerSlide(p, phys);
+        }
+      } else if (!(p.sliding && !canStandUp(room, p))) {
+        const maxJumps = pt.abilities.doubleJump ? 2 : 1;
+        if (p.grounded || p.jumpsUsed < maxJumps) {
+          if (p.sliding) {
+            p.y -= p.standH - p.slideH;
+            p.h = p.standH;
+            p.sliding = false;
+            p.slideTimer = 0;
+          }
+          p.vy = p.jumpsUsed === 0 && p.grounded ? -phys.vJump1 : -phys.vJump2;
+          p.jumpsUsed = p.grounded ? 1 : Math.min(maxJumps, p.jumpsUsed + 1);
+          p.grounded = false;
+        }
       }
     }
     pt.input.jumpQueued = false;
+
+    // 水平速度決定（滑走中はfacing方向へ加速、天井低姿勢維持中は低速移動）
+    if (p.sliding && p.slideTimer > 0) {
+      p.vx = p.facing * phys.runSpeed * 1.45;
+    } else if (p.sliding) {
+      p.vx = move * phys.runSpeed * 0.55;
+    } else {
+      p.vx = move * phys.runSpeed;
+    }
 
     // 重力
     p.vy = Math.min(28, p.vy + phys.gravity * dt);
@@ -5716,6 +5884,7 @@
     }
 
     // 垂直移動 & 衝突
+    const wasGrounded = p.grounded;
     const prevBottom = p.y + p.h;
     p.y += p.vy * dt;
     p.grounded = false;
@@ -5810,6 +5979,55 @@
         }
       }
     }
+
+    // ジャンプ軌跡（残像）サンプリング
+    if (!p.grounded) {
+      if (wasGrounded) {
+        pt.trailSampleTimer = 0;
+      } else {
+        pt.trailSampleTimer -= dt;
+      }
+      if (pt.trailSampleTimer <= 0) {
+        if (pt.trail.length < 240) {
+          pt.trail.push({ x: p.x + p.w / 2, y: p.y + p.h, jumpStage: Math.max(1, p.jumpsUsed) });
+        }
+        pt.trailSampleTimer = 0.025;
+      }
+    } else if (pt.trail.length > 0) {
+      if (pt.trail.length < 240) {
+        const lastStage = pt.trail[pt.trail.length - 1].jumpStage;
+        pt.trail.push({ x: p.x + p.w / 2, y: p.y + p.h, jumpStage: lastStage });
+      }
+      pt.lastTrail = pt.trail;
+      pt.trail = [];
+      pt.trailSampleTimer = 0;
+    }
+  }
+
+  function drawPlaytestTrail(trail, alpha, camX, camY, ts) {
+    if (!trail || trail.length === 0) return;
+    ptCtx.save();
+    ptCtx.globalAlpha = alpha;
+    ptCtx.lineWidth = Math.max(1.5, ts * 0.07);
+    ptCtx.lineCap = 'round';
+    for (let i = 1; i < trail.length; i++) {
+      const a = trail[i - 1];
+      const b = trail[i];
+      ptCtx.strokeStyle = b.jumpStage >= 2 ? '#facc15' : '#38bdf8';
+      ptCtx.beginPath();
+      ptCtx.moveTo(camX + a.x * ts, camY + a.y * ts);
+      ptCtx.lineTo(camX + b.x * ts, camY + b.y * ts);
+      ptCtx.stroke();
+    }
+    const r = Math.max(2, ts * 0.09);
+    for (let i = 0; i < trail.length; i++) {
+      const item = trail[i];
+      ptCtx.fillStyle = item.jumpStage >= 2 ? '#facc15' : '#38bdf8';
+      ptCtx.beginPath();
+      ptCtx.arc(camX + item.x * ts, camY + item.y * ts, r, 0, Math.PI * 2);
+      ptCtx.fill();
+    }
+    ptCtx.restore();
   }
 
   function renderPlaytest() {
@@ -5870,6 +6088,12 @@
       ptCtx.strokeRect(camX + e.x * ts, camY + e.y * ts, e.w * ts, e.h * ts);
     }
 
+    // ジャンプ軌跡（残像）
+    if (pt.showTrail) {
+      drawPlaytestTrail(pt.lastTrail, 0.35, camX, camY, ts);
+      drawPlaytestTrail(pt.trail, 0.9, camX, camY, ts);
+    }
+
     // プレイヤー
     const p = pt.player;
     if (p.invuln <= 0 || Math.floor(p.invuln * 14) % 2 === 0) {
@@ -5877,14 +6101,44 @@
       const py = camY + p.y * ts;
       const pw = p.w * ts;
       const ph = p.h * ts;
-      ptCtx.fillStyle = '#38bdf8';
-      ptCtx.fillRect(px, py, pw, ph);
-      ptCtx.strokeStyle = '#e0f2fe';
-      ptCtx.lineWidth = 1.5;
-      ptCtx.strokeRect(px, py, pw, ph);
-      // 向きの目
-      ptCtx.fillStyle = '#0f141c';
-      ptCtx.fillRect(p.facing > 0 ? px + pw * 0.6 : px + pw * 0.16, py + ph * 0.22, pw * 0.22, ph * 0.18);
+      ptCtx.save();
+      if (p.sliding) {
+        const trailStartX = p.facing > 0 ? px : px + pw;
+        const dir = p.facing > 0 ? -1 : 1;
+        ptCtx.strokeStyle = 'rgba(34, 211, 238, 0.78)';
+        ptCtx.lineCap = 'round';
+        ptCtx.lineWidth = Math.max(2, ts * 0.08);
+        ptCtx.beginPath();
+        ptCtx.moveTo(trailStartX, py + ph - 2);
+        ptCtx.lineTo(trailStartX + dir * ts * 0.75, py + ph - 2);
+        ptCtx.stroke();
+        ptCtx.strokeStyle = 'rgba(165, 243, 252, 0.5)';
+        ptCtx.lineWidth = Math.max(1.5, ts * 0.055);
+        ptCtx.beginPath();
+        ptCtx.moveTo(trailStartX, py + ph * 0.55);
+        ptCtx.lineTo(trailStartX + dir * ts * 0.48, py + ph * 0.55);
+        ptCtx.stroke();
+        ptCtx.shadowColor = '#22d3ee';
+        ptCtx.shadowBlur = 12;
+        ptCtx.fillStyle = '#06b6d4';
+        ptCtx.fillRect(px, py, pw, ph);
+        ptCtx.strokeStyle = '#cffafe';
+        ptCtx.lineWidth = 1.8;
+        ptCtx.strokeRect(px, py, pw, ph);
+        ptCtx.shadowBlur = 0;
+        ptCtx.fillStyle = '#083344';
+        ptCtx.fillRect(p.facing > 0 ? px + pw * 0.6 : px + pw * 0.16, py + ph * 0.28, pw * 0.22, ph * 0.26);
+      } else {
+        ptCtx.fillStyle = '#38bdf8';
+        ptCtx.fillRect(px, py, pw, ph);
+        ptCtx.strokeStyle = '#e0f2fe';
+        ptCtx.lineWidth = 1.5;
+        ptCtx.strokeRect(px, py, pw, ph);
+        // 向きの目
+        ptCtx.fillStyle = '#0f141c';
+        ptCtx.fillRect(p.facing > 0 ? px + pw * 0.6 : px + pw * 0.16, py + ph * 0.22, pw * 0.22, ph * 0.18);
+      }
+      ptCtx.restore();
     }
 
     // 攻撃スラッシュ
@@ -6000,6 +6254,43 @@
     document.getElementById('btnPlayTogglePad').addEventListener('click', () => {
       ptOverlay.classList.toggle('touch-visible');
     });
+    const djToggleBtn = document.getElementById('btnPlayToggleDoubleJump');
+    if (djToggleBtn) {
+      djToggleBtn.addEventListener('click', () => {
+        pt.abilities.doubleJump = !pt.abilities.doubleJump;
+        syncPlaytestToggles();
+        showPlaytestToast(`2段ジャンプ: ${pt.abilities.doubleJump ? 'ON' : 'OFF'}`);
+      });
+    }
+    const slToggleBtn = document.getElementById('btnPlayToggleSlide');
+    if (slToggleBtn) {
+      slToggleBtn.addEventListener('click', () => {
+        pt.abilities.slide = !pt.abilities.slide;
+        syncPlaytestToggles();
+        showPlaytestToast(`スライディング: ${pt.abilities.slide ? 'ON' : 'OFF'}`);
+      });
+    }
+    const trToggleBtn = document.getElementById('btnPlayToggleTrail');
+    if (trToggleBtn) {
+      trToggleBtn.addEventListener('click', () => {
+        pt.showTrail = !pt.showTrail;
+        syncPlaytestToggles();
+        showPlaytestToast(`ジャンプ軌跡: ${pt.showTrail ? 'ON' : 'OFF'}`);
+      });
+    }
+    const editCurrentBtn = document.getElementById('btnPlayEditCurrent');
+    if (editCurrentBtn) {
+      editCurrentBtn.addEventListener('click', () => {
+        const targetRoomId = pt.room ? pt.room.id : null;
+        stopPlaytest();
+        if (targetRoomId && state.map.rooms.some(r => r.id === targetRoomId)) {
+          state.selectedRoomId = targetRoomId;
+        }
+        setMode('room');
+        const curRoom = getSelectedRoom();
+        if (curRoom) setStatus(`部屋編集へ切替: ${curRoom.name}`);
+      });
+    }
 
     window.addEventListener('keydown', e => {
       if (!pt.active) return;
@@ -6014,6 +6305,7 @@
         pt.input.jumpHeld = true;
         pt.input.jumpQueued = true;
       }
+      if ((k === 'shift' || k === 'c') && !e.repeat) pt.input.slideQueued = true;
       if (k === 'x' || k === 'j' || k === 'enter') pt.input.attackQueued = true;
     });
 
@@ -6031,12 +6323,14 @@
       const key = btn.dataset.tkey;
       const press = ev => {
         ev.preventDefault();
+        if (key === 'slide' && !pt.abilities.slide) return;
         btn.classList.add('pressed');
         if (key === 'left') pt.input.left = true;
         else if (key === 'right') pt.input.right = true;
         else if (key === 'down') pt.input.down = true;
         else if (key === 'jump') { pt.input.jumpHeld = true; pt.input.jumpQueued = true; }
         else if (key === 'attack') pt.input.attackQueued = true;
+        else if (key === 'slide') pt.input.slideQueued = true;
       };
       const release = ev => {
         ev.preventDefault();
