@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>MV Map Editor v0.3.2</title>
+<title>MV Map Editor v0.4</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1a2233">
 <style>
@@ -484,6 +484,10 @@
   }
 
   .warn-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     background: var(--red-soft);
     border: 1px solid rgba(239, 68, 68, 0.45);
     border-radius: var(--radius);
@@ -495,6 +499,34 @@
 
   .warn-item:hover {
     border-color: var(--red);
+  }
+
+  .warn-item-text {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+  }
+
+  .warn-seal-btn {
+    flex-shrink: 0;
+    background: #ef4444;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(127, 29, 29, 0.45);
+  }
+
+  .warn-seal-btn:hover {
+    background: #dc2626;
+  }
+
+  .warn-seal-btn:active {
+    transform: translateY(1px);
   }
 
   .legend-grid {
@@ -1576,6 +1608,240 @@
       transition: none !important;
     }
   }
+
+  /* =====================================================
+   * v0.4 テーマシステム（システムプロパティから動的変更）
+   * ===================================================== */
+  :root {
+    --ui-frame: #1e293b;
+    --ui-frame-deep: #0f172a;
+    --ui-panel: #162032;
+    --ui-panel-border: #2c3e57;
+    --ui-text: #eef2f7;
+    --ui-text-sub: #9fb0c7;
+    --ui-btn-bg: #26354d;
+    --ui-btn-border: #3c506e;
+    --ui-btn-shadow: #0b111e;
+    --ui-btn-text: #f1f5f9;
+    --ui-accent: #facc15;
+    --ui-accent-border: #eab308;
+    --ui-accent-shadow: #a16207;
+    --ui-accent-text: #111827;
+    --ui-canvas: #0f172a;
+  }
+
+  body {
+    background: var(--ui-frame);
+    color: var(--ui-text);
+  }
+
+  .topbar {
+    background: var(--ui-frame);
+    border-bottom: 2px solid var(--ui-frame-deep);
+  }
+
+  .mode-tabs {
+    background: rgba(15, 23, 42, 0.35);
+    border-color: var(--ui-btn-border);
+  }
+
+  .mode-tab {
+    color: var(--ui-text);
+    opacity: 0.78;
+  }
+
+  .mode-tab:hover {
+    color: var(--ui-text);
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .mode-tab.active {
+    background: var(--ui-btn-bg);
+    color: var(--ui-btn-text);
+    opacity: 1;
+    box-shadow: 0 2px 0 var(--ui-btn-shadow);
+  }
+
+  .btn,
+  .tool-btn,
+  .palette-item,
+  .mob-btn,
+  .mob-tile-chip {
+    background: var(--ui-btn-bg);
+    color: var(--ui-btn-text);
+    border-color: var(--ui-btn-border);
+    box-shadow: 0 2px 0 var(--ui-btn-shadow);
+  }
+
+  .btn:hover:not(:disabled),
+  .tool-btn:hover,
+  .palette-item:hover {
+    filter: brightness(1.08);
+    background: var(--ui-btn-bg);
+    border-color: var(--ui-btn-border);
+  }
+
+  .tool-btn.active,
+  .palette-item.active,
+  .mob-btn.active,
+  .mob-tile-chip.active {
+    background: var(--ui-accent);
+    border-color: var(--ui-accent-border);
+    box-shadow: 0 2px 0 var(--ui-accent-shadow);
+    color: var(--ui-accent-text);
+  }
+
+  .btn-primary {
+    background: #3b82f6;
+    border-color: #2563eb;
+    box-shadow: 0 2px 0 #1d4ed8;
+    color: #ffffff;
+  }
+
+  .btn-danger {
+    background: #4c1d24;
+    border-color: #dc2626;
+    box-shadow: 0 2px 0 #7f1d1d;
+    color: #fecaca;
+  }
+
+  .mob-btn-primary {
+    background: #2563eb;
+    border-color: #3b82f6;
+    box-shadow: 0 2.5px 0 #1e3a8a;
+    color: #ffffff;
+  }
+
+  .autosave-pill {
+    background: rgba(15, 23, 42, 0.35);
+    border-color: var(--ui-btn-border);
+    color: var(--ui-text);
+  }
+
+  #zoomLabel {
+    color: var(--ui-text);
+  }
+
+  .sidebar {
+    background: var(--ui-frame);
+  }
+
+  .sidebar-left {
+    border-right-color: var(--ui-frame-deep);
+  }
+
+  .sidebar-right {
+    border-left-color: var(--ui-frame-deep);
+  }
+
+  .panel-section {
+    background: var(--ui-panel);
+    border-color: var(--ui-panel-border);
+    color: var(--ui-text);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+  }
+
+  .panel-title {
+    color: var(--ui-text);
+    border-bottom-color: var(--ui-panel-border);
+  }
+
+  .guide-box {
+    background: rgba(15, 23, 42, 0.28);
+    border-color: var(--ui-panel-border);
+    color: var(--ui-text-sub);
+  }
+
+  .guide-box strong {
+    color: var(--ui-accent);
+  }
+
+  .form-label {
+    color: var(--ui-text-sub);
+  }
+
+  .input, .select, .textarea {
+    background: var(--ui-canvas);
+    border-color: var(--ui-panel-border);
+    color: var(--ui-text);
+  }
+
+  .checkbox-row,
+  .legend-grid {
+    color: var(--ui-text-sub);
+  }
+
+  .canvas-area {
+    background: var(--ui-canvas);
+  }
+
+  .mobile-bottom-bar {
+    background: var(--ui-frame);
+    border-top: 2px solid var(--ui-frame-deep);
+  }
+
+  body.ui-mobile .sidebar {
+    background: var(--ui-panel);
+    border-top-color: var(--ui-panel-border);
+  }
+
+  .modal {
+    background: var(--ui-panel);
+    border-color: var(--ui-panel-border);
+    color: var(--ui-text);
+  }
+
+  .modal-header,
+  .drawer-header {
+    background: var(--ui-frame-deep);
+    color: #f8fafc;
+  }
+
+  .modal-footer {
+    background: rgba(15, 23, 42, 0.35);
+    border-top-color: var(--ui-panel-border);
+  }
+
+  .theme-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .theme-preset-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 2px solid var(--ui-panel-border);
+    background: rgba(15, 23, 42, 0.25);
+    color: var(--ui-text);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .theme-preset-btn.active {
+    border-color: var(--ui-accent);
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25);
+  }
+
+  .theme-dots {
+    display: inline-flex;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .theme-dots i {
+    display: block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
 </style>
 </head>
 <body>
@@ -1586,7 +1852,7 @@
       <div class="brand">
         <span class="desktop-only">MV Map Editor</span>
         <span class="mobile-only">MV</span>
-        <span class="version-badge">v0.3.2</span>
+        <span class="version-badge">v0.4</span>
       </div>
       <div class="mode-tabs">
         <button id="tabWorld" class="mode-tab active" type="button"><span class="desktop-only">全体マップ (World)</span><span class="mobile-only">全体</span></button>
@@ -1611,6 +1877,7 @@
       <button id="btnSaveJson" class="btn btn-primary desktop-only" type="button">JSON保存</button>
       <button id="btnOpenImport" class="btn desktop-only" type="button">JSON読込</button>
       <button id="btnOpenPreview" class="btn desktop-only" type="button">JSONプレビュー</button>
+      <button id="btnSystemProps" class="btn desktop-only" type="button" title="システムプロパティ（色・テーマ設定）">⚙ 設定</button>
       <button id="btnResetSample" class="btn btn-danger desktop-only" type="button">サンプル初期化</button>
     </div>
   </header>
@@ -1963,10 +2230,48 @@
           <button id="mobBtnZoomOut" class="btn" type="button">－ 縮小</button>
           <button id="mobBtnZoomIn" class="btn" type="button">＋ 拡大</button>
         </div>
+        <button id="mobBtnSystemProps" class="btn btn-block" type="button">⚙ システムプロパティ（色設定）</button>
         <button id="mobBtnSaveJson" class="btn btn-primary btn-block" type="button">JSON保存</button>
         <button id="mobBtnOpenImport" class="btn btn-block" type="button">JSON読込</button>
         <button id="mobBtnOpenPreview" class="btn btn-block" type="button">JSONプレビュー</button>
         <button id="mobBtnResetSample" class="btn btn-danger btn-block" type="button">サンプル初期化</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル：システムプロパティ -->
+  <div id="modalSystemProps" class="modal-backdrop">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <span>⚙ システムプロパティ</span>
+        <button class="btn btn-sm" data-close-modal="modalSystemProps" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label class="form-label">カラーテーマ・プリセット</label>
+          <div id="themePresetGrid" class="theme-preset-grid"></div>
+        </div>
+        <div class="form-row" style="margin-top:4px;">
+          <label class="form-label">カスタムカラー調整（リアルタイム反映）</label>
+          <div class="input-grid-2" style="gap:8px;">
+            <div>
+              <label class="form-label">UIフレーム色</label>
+              <input id="sysColorFrame" class="input" type="color" style="height:36px;padding:2px;">
+            </div>
+            <div>
+              <label class="form-label">キャンバス背景色</label>
+              <input id="sysColorCanvas" class="input" type="color" style="height:36px;padding:2px;">
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <label class="form-label">アクセント / 選択色</label>
+            <input id="sysColorAccent" class="input" type="color" style="height:36px;padding:2px;">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnResetTheme" class="btn" type="button">初期テーマに戻す</button>
+        <button class="btn btn-primary" data-close-modal="modalSystemProps" type="button">閉じる</button>
       </div>
     </div>
   </div>
@@ -2079,6 +2384,38 @@
   const MAX_UNIT_SPAN = 6;
   const AUTOSAVE_KEY = 'mv_map_editor_v2_autosave';
   const UI_MODE_KEY = 'mv_map_editor_ui_mode';
+  const THEME_KEY = 'mv_map_editor_theme_v1';
+
+  const THEME_PRESETS = {
+    midnight: {
+      name: 'ミッドナイト',
+      frame: '#1e293b',
+      canvas: '#0f172a',
+      accent: '#facc15',
+      light: false
+    },
+    mint: {
+      name: 'ミントクラフト',
+      frame: '#89d8c9',
+      canvas: '#172133',
+      accent: '#fde047',
+      light: true
+    },
+    gothic: {
+      name: 'ゴシックノワール',
+      frame: '#261a28',
+      canvas: '#120c14',
+      accent: '#fb7185',
+      light: false
+    },
+    cobalt: {
+      name: 'サイバーブルー',
+      frame: '#17284a',
+      canvas: '#0b1224',
+      accent: '#38bdf8',
+      light: false
+    }
+  };
 
   const WORLD_CELL_W = 96;
   const WORLD_CELL_H = 60;
@@ -2112,9 +2449,9 @@
   ];
 
   const WORLD_TOOL_GUIDES = {
-    select: '<strong>選択・移動 (V)</strong><br>・部屋をクリックで選択、ドラッグで1ユニット単位移動<br>・部屋をダブルクリックで「部屋編集」へ<br>・空きマスドラッグでカメラパン / ホイールでズーム',
+    select: '<strong>選択・移動 (V)</strong><br>・部屋をクリックで選択、ドラッグで1ユニット単位移動<br>・赤い「×」マーク（無効通路）をクリック/タップで壁に塞ぐ<br>・部屋をダブルクリックで「部屋編集」へ / 空きマスドラッグでパン',
     create: '<strong>大部屋作成 (N)</strong><br>・空きマスを左ドラッグして 1×1〜6×6 の新規部屋を作成<br>・単クリックのみで 1×1 部屋を作成<br>・右クリックまたは Esc で選択ツールに戻ります',
-    corridor: '<strong>通路接続 (C)</strong><br>・部屋Aから部屋Bへドラッグで自動接続（隣接ならドア開通、離れていれば空きマスに通路部屋を自動生成）<br>・<strong>通路を閉じる</strong>: 緑色の接続済みドア境界マーカーをクリック'
+    corridor: '<strong>通路接続 (C)</strong><br>・部屋Aから部屋Bへドラッグで自動接続（隣接ならドア開通、離れていれば空きマスに通路部屋を自動生成）<br>・<strong>通路を閉じる</strong>: 緑色の接続バー、または赤い「×」（無効・不一致通路）をクリック/タップ'
   };
 
   /* =========================================================
@@ -2122,6 +2459,7 @@
    * ========================================================= */
   const state = {
     uiMode: 'desktop',       // 'desktop' | 'mobile'
+    theme: { preset: 'midnight', frame: '#1e293b', canvas: '#0f172a', accent: '#facc15', grid: '#1e2b3e' },
     mobileDrawer: null,      // null | 'left' | 'right'
     mode: 'world',           // 'world' | 'room'
     worldTool: 'select',     // 'select' | 'create' | 'corridor'
@@ -2539,7 +2877,7 @@
 
     return {
       format: 'metroidvania-map-v1',
-      editorVersion: 'v0.3.2',
+      editorVersion: 'v0.4',
       unitWidth: UNIT_W,
       unitHeight: UNIT_H,
       tileSize: TILE_SIZE,
@@ -2577,18 +2915,18 @@
       const rows = r.gh * UNIT_H;
       for (let uy = 0; uy < r.gh; uy++) {
         if (!findRoomAtGrid(r.gx - 1, r.gy + uy) && hasDoorInSlice(r, 0, uy * UNIT_H, 0, (uy + 1) * UNIT_H - 1)) {
-          warnings.push({ roomId: r.id, wx: r.gx, wy: r.gy + uy + 0.5, label: `「${r.name}」の左辺に行き止まりドア` });
+          warnings.push({ kind: 'deadend', roomId: r.id, side: 'left', unitIdx: uy, wx: r.gx, wy: r.gy + uy + 0.5, label: `「${r.name}」の左辺に行き止まりドア` });
         }
         if (!findRoomAtGrid(r.gx + r.gw, r.gy + uy) && hasDoorInSlice(r, cols - 1, uy * UNIT_H, cols - 1, (uy + 1) * UNIT_H - 1)) {
-          warnings.push({ roomId: r.id, wx: r.gx + r.gw, wy: r.gy + uy + 0.5, label: `「${r.name}」の右辺に行き止まりドア` });
+          warnings.push({ kind: 'deadend', roomId: r.id, side: 'right', unitIdx: uy, wx: r.gx + r.gw, wy: r.gy + uy + 0.5, label: `「${r.name}」の右辺に行き止まりドア` });
         }
       }
       for (let ux = 0; ux < r.gw; ux++) {
         if (!findRoomAtGrid(r.gx + ux, r.gy - 1) && hasDoorInSlice(r, ux * UNIT_W, 0, (ux + 1) * UNIT_W - 1, 0)) {
-          warnings.push({ roomId: r.id, wx: r.gx + ux + 0.5, wy: r.gy, label: `「${r.name}」の上辺に行き止まりドア` });
+          warnings.push({ kind: 'deadend', roomId: r.id, side: 'top', unitIdx: ux, wx: r.gx + ux + 0.5, wy: r.gy, label: `「${r.name}」の上辺に行き止まりドア` });
         }
         if (!findRoomAtGrid(r.gx + ux, r.gy + r.gh) && hasDoorInSlice(r, ux * UNIT_W, rows - 1, (ux + 1) * UNIT_W - 1, rows - 1)) {
-          warnings.push({ roomId: r.id, wx: r.gx + ux + 0.5, wy: r.gy + r.gh, label: `「${r.name}」の下辺に行き止まりドア` });
+          warnings.push({ kind: 'deadend', roomId: r.id, side: 'bottom', unitIdx: ux, wx: r.gx + ux + 0.5, wy: r.gy + r.gh, label: `「${r.name}」の下辺に行き止まりドア` });
         }
       }
     });
@@ -2623,7 +2961,10 @@
       }
       if (mismatched > 0) {
         warnings.push({
+          kind: 'mismatch_v',
           roomId: leftR.id,
+          roomBId: rightR.id,
+          gy: uy,
           wx: rightR.gx,
           wy: uy + 0.5,
           label: `「${leftR.name}」⇔「${rightR.name}」左右ドア不一致 (${mismatched}マス)`
@@ -2656,7 +2997,10 @@
       }
       if (mismatched > 0) {
         warnings.push({
+          kind: 'mismatch_h',
           roomId: topR.id,
+          roomBId: botR.id,
+          gx: ux,
           wx: ux + 0.5,
           wy: botR.gy,
           label: `「${topR.name}」⇔「${botR.name}」上下ドア不一致 (${mismatched}マス)`
@@ -2691,7 +3035,20 @@
       warns.forEach(w => {
         const div = document.createElement('div');
         div.className = 'warn-item';
-        div.textContent = '✕ ' + w.label;
+        const span = document.createElement('span');
+        span.className = 'warn-item-text';
+        span.textContent = '✕ ' + w.label;
+        const sealBtn = document.createElement('button');
+        sealBtn.type = 'button';
+        sealBtn.className = 'warn-seal-btn';
+        sealBtn.textContent = '塞ぐ';
+        sealBtn.title = 'この無効通路を壁に戻します';
+        sealBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          closeWarningDoor(w);
+        });
+        div.appendChild(span);
+        div.appendChild(sealBtn);
         div.addEventListener('click', () => {
           state.selectedRoomId = w.roomId;
           syncInspector();
@@ -2948,6 +3305,76 @@
       if (Math.hypot(sx - mx, sy - my) <= 16) return pair;
     }
     return null;
+  }
+
+  function findWarningMarkerAtScreen(sx, sy) {
+    const cam = state.cameras.world;
+    const cw = WORLD_CELL_W * cam.zoom;
+    const ch = WORLD_CELL_H * cam.zoom;
+    for (const warn of state.connectionWarnings) {
+      const mx = cam.x + warn.wx * cw;
+      const my = cam.y + warn.wy * ch;
+      if (Math.hypot(sx - mx, sy - my) <= 18) return warn;
+    }
+    return null;
+  }
+
+  function closeWarningDoor(warn) {
+    if (!warn) return;
+    const roomA = getRoomById(warn.roomId);
+    if (!roomA) return;
+    pushUndo();
+    if (warn.kind === 'deadend') {
+      const cols = roomA.gw * UNIT_W;
+      const rows = roomA.gh * UNIT_H;
+      if (warn.side === 'left') {
+        for (let ly = 0; ly < UNIT_H; ly++) {
+          const r = warn.unitIdx * UNIT_H + ly;
+          if (roomA.tiles[r][0] === 4) roomA.tiles[r][0] = 1;
+        }
+      } else if (warn.side === 'right') {
+        for (let ly = 0; ly < UNIT_H; ly++) {
+          const r = warn.unitIdx * UNIT_H + ly;
+          if (roomA.tiles[r][cols - 1] === 4) roomA.tiles[r][cols - 1] = 1;
+        }
+      } else if (warn.side === 'top') {
+        for (let lx = 0; lx < UNIT_W; lx++) {
+          const c = warn.unitIdx * UNIT_W + lx;
+          if (roomA.tiles[0][c] === 4) roomA.tiles[0][c] = 1;
+        }
+      } else if (warn.side === 'bottom') {
+        for (let lx = 0; lx < UNIT_W; lx++) {
+          const c = warn.unitIdx * UNIT_W + lx;
+          if (roomA.tiles[rows - 1][c] === 4) roomA.tiles[rows - 1][c] = 1;
+        }
+      }
+    } else if (warn.kind === 'mismatch_v') {
+      const roomB = getRoomById(warn.roomBId);
+      const leftCol = roomA.gw * UNIT_W - 1;
+      for (let ly = 0; ly < UNIT_H; ly++) {
+        const ra = (warn.gy - roomA.gy) * UNIT_H + ly;
+        if (roomA.tiles[ra] && roomA.tiles[ra][leftCol] === 4) roomA.tiles[ra][leftCol] = 1;
+        if (roomB) {
+          const rb = (warn.gy - roomB.gy) * UNIT_H + ly;
+          if (roomB.tiles[rb] && roomB.tiles[rb][0] === 4) roomB.tiles[rb][0] = 1;
+        }
+      }
+    } else if (warn.kind === 'mismatch_h') {
+      const roomB = getRoomById(warn.roomBId);
+      const topRow = roomA.gh * UNIT_H - 1;
+      for (let lx = 0; lx < UNIT_W; lx++) {
+        const ca = (warn.gx - roomA.gx) * UNIT_W + lx;
+        if (roomA.tiles[topRow] && roomA.tiles[topRow][ca] === 4) roomA.tiles[topRow][ca] = 1;
+        if (roomB) {
+          const cb = (warn.gx - roomB.gx) * UNIT_W + lx;
+          if (roomB.tiles[0] && roomB.tiles[0][cb] === 4) roomB.tiles[0][cb] = 1;
+        }
+      }
+    }
+    recomputeConnections();
+    saveAutosave();
+    render();
+    setStatus(`無効な通路を塞ぎました（${warn.label}）`);
   }
 
   /* =========================================================
@@ -3281,6 +3708,116 @@
   /* =========================================================
    * Canvas 描画（静的な色・線・テキストのみ）
    * ========================================================= */
+  function shiftHex(hex, amt) {
+    const h = (hex || '#1e293b').replace('#', '');
+    if (h.length !== 6) return hex;
+    const clamp = v => Math.max(0, Math.min(255, v));
+    const r = clamp(parseInt(h.slice(0, 2), 16) + amt);
+    const g = clamp(parseInt(h.slice(2, 4), 16) + amt);
+    const b = clamp(parseInt(h.slice(4, 6), 16) + amt);
+    return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  function isLightHex(hex) {
+    const h = (hex || '#1e293b').replace('#', '');
+    if (h.length !== 6) return false;
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    return (r * 0.299 + g * 0.587 + b * 0.114) > 155;
+  }
+
+  function applyTheme(themeObj, persist = true) {
+    const t = {
+      preset: themeObj.preset || 'custom',
+      frame: themeObj.frame || '#1e293b',
+      canvas: themeObj.canvas || '#0f172a',
+      accent: themeObj.accent || '#facc15'
+    };
+    const lightFrame = isLightHex(t.frame);
+    const lightAccent = isLightHex(t.accent);
+    t.grid = shiftHex(t.canvas, isLightHex(t.canvas) ? -18 : 16);
+    state.theme = t;
+
+    const root = document.documentElement.style;
+    root.setProperty('--ui-frame', t.frame);
+    root.setProperty('--ui-frame-deep', shiftHex(t.frame, -28));
+    root.setProperty('--ui-canvas', t.canvas);
+    root.setProperty('--ui-accent', t.accent);
+    root.setProperty('--ui-accent-border', shiftHex(t.accent, -24));
+    root.setProperty('--ui-accent-shadow', shiftHex(t.accent, -64));
+    root.setProperty('--ui-accent-text', lightAccent ? '#111827' : '#ffffff');
+
+    if (lightFrame) {
+      root.setProperty('--ui-panel', '#f8fafc');
+      root.setProperty('--ui-panel-border', '#cbd5e1');
+      root.setProperty('--ui-text', '#1e293b');
+      root.setProperty('--ui-text-sub', '#475569');
+      root.setProperty('--ui-btn-bg', '#ffffff');
+      root.setProperty('--ui-btn-border', '#cbd5e1');
+      root.setProperty('--ui-btn-shadow', '#94a3b8');
+      root.setProperty('--ui-btn-text', '#1e293b');
+    } else {
+      root.setProperty('--ui-panel', shiftHex(t.frame, -10));
+      root.setProperty('--ui-panel-border', shiftHex(t.frame, 22));
+      root.setProperty('--ui-text', '#eef2f7');
+      root.setProperty('--ui-text-sub', '#a3b3c7');
+      root.setProperty('--ui-btn-bg', shiftHex(t.frame, 14));
+      root.setProperty('--ui-btn-border', shiftHex(t.frame, 34));
+      root.setProperty('--ui-btn-shadow', shiftHex(t.frame, -26));
+      root.setProperty('--ui-btn-text', '#f1f5f9');
+    }
+
+    const inpF = document.getElementById('sysColorFrame');
+    const inpC = document.getElementById('sysColorCanvas');
+    const inpA = document.getElementById('sysColorAccent');
+    if (inpF) inpF.value = t.frame;
+    if (inpC) inpC.value = t.canvas;
+    if (inpA) inpA.value = t.accent;
+
+    document.querySelectorAll('#themePresetGrid .theme-preset-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.preset === t.preset);
+    });
+
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, JSON.stringify(t)); } catch (e) {}
+    }
+    if (state.map) render();
+  }
+
+  function buildThemePresetsUI() {
+    const grid = document.getElementById('themePresetGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    Object.entries(THEME_PRESETS).forEach(([key, p]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theme-preset-btn';
+      btn.dataset.preset = key;
+      btn.innerHTML = `<span class="theme-dots"><i style="background:${p.frame}"></i><i style="background:${p.canvas}"></i><i style="background:${p.accent}"></i></span><span>${p.name}</span>`;
+      btn.addEventListener('click', () => {
+        applyTheme({ preset: key, frame: p.frame, canvas: p.canvas, accent: p.accent }, true);
+        setStatus(`テーマを「${p.name}」に変更しました`);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function loadSavedTheme() {
+    try {
+      const raw = localStorage.getItem(THEME_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.frame && parsed.canvas) {
+          applyTheme(parsed, false);
+          return;
+        }
+      }
+    } catch (e) {}
+    const def = THEME_PRESETS.midnight;
+    applyTheme({ preset: 'midnight', frame: def.frame, canvas: def.canvas, accent: def.accent }, false);
+  }
+
   function detectInitialUiMode() {
     try {
       const saved = localStorage.getItem(UI_MODE_KEY);
@@ -3394,7 +3931,7 @@
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#172133';
+    ctx.fillStyle = state.theme.canvas || '#0f172a';
     ctx.fillRect(0, 0, w, h);
 
     if (state.mode === 'world') renderWorldView(w, h);
@@ -3412,7 +3949,7 @@
     const startRow = Math.floor(-cam.y / ch) - 1;
     const endRow = Math.ceil((h - cam.y) / ch) + 1;
 
-    ctx.strokeStyle = '#24334b';
+    ctx.strokeStyle = state.theme.grid || '#1e293b';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let c = startCol; c <= endCol; c++) {
@@ -3520,14 +4057,17 @@
       }
     });
 
-    // 接続警告（赤い静的×印）
+    // 接続警告（赤い×印：クリック/タップで壁に塞げる）
     state.connectionWarnings.forEach(warn => {
       const wx = cam.x + warn.wx * cw;
       const wy = cam.y + warn.wy * ch;
       ctx.fillStyle = '#ef4444';
       ctx.beginPath();
-      ctx.arc(wx, wy, 8, 0, Math.PI * 2);
+      ctx.arc(wx, wy, 9, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -4086,6 +4626,12 @@
 
       // [1] 選択・移動
       if (state.worldTool === 'select') {
+        // 赤い×マーカー（無効・不一致通路）をクリック/タップしたら即座に塞ぐ
+        const warnMarker = findWarningMarkerAtScreen(pos.x, pos.y);
+        if (warnMarker) {
+          closeWarningDoor(warnMarker);
+          return;
+        }
         if (hit) {
           state.selectedRoomId = hit.id;
           p.draggingRoom = hit;
@@ -4125,6 +4671,12 @@
           saveAutosave();
           setStatus(`「${marker.roomA.name}」⇔「${marker.roomB.name}」の通路を閉じました`);
           render();
+          return;
+        }
+        // 赤い×マーカー（無効・不一致通路）をクリック/タップしたら壁に塞ぐ
+        const warnMarker = findWarningMarkerAtScreen(pos.x, pos.y);
+        if (warnMarker) {
+          closeWarningDoor(warnMarker);
           return;
         }
         if (hit) {
@@ -4469,7 +5021,7 @@
       pushUndo();
       state.map = {
         format: parsed.format || 'metroidvania-map-v1',
-        editorVersion: 'v0.3.2',
+        editorVersion: 'v0.4',
         unitWidth: parsed.unitWidth || UNIT_W,
         unitHeight: parsed.unitHeight || UNIT_H,
         tileSize: parsed.tileSize || TILE_SIZE,
@@ -4791,6 +5343,36 @@
     const closeMobMenu = () => document.getElementById('modalMobileMenu').classList.remove('open');
     document.getElementById('mobBtnZoomIn').addEventListener('click', () => { document.getElementById('btnZoomIn').click(); });
     document.getElementById('mobBtnZoomOut').addEventListener('click', () => { document.getElementById('btnZoomOut').click(); });
+    const openSystemProps = () => {
+      closeMobMenu();
+      document.getElementById('modalSystemProps').classList.add('open');
+    };
+    const btnSysDesk = document.getElementById('btnSystemProps');
+    if (btnSysDesk) btnSysDesk.addEventListener('click', openSystemProps);
+    const btnSysMob = document.getElementById('mobBtnSystemProps');
+    if (btnSysMob) btnSysMob.addEventListener('click', openSystemProps);
+
+    ['sysColorFrame', 'sysColorCanvas', 'sysColorAccent'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        applyTheme({
+          preset: 'custom',
+          frame: document.getElementById('sysColorFrame').value,
+          canvas: document.getElementById('sysColorCanvas').value,
+          accent: document.getElementById('sysColorAccent').value
+        }, true);
+      });
+    });
+    const btnResetTheme = document.getElementById('btnResetTheme');
+    if (btnResetTheme) {
+      btnResetTheme.addEventListener('click', () => {
+        const def = THEME_PRESETS.midnight;
+        applyTheme({ preset: 'midnight', frame: def.frame, canvas: def.canvas, accent: def.accent }, true);
+        setStatus('カラーテーマを初期状態に戻しました');
+      });
+    }
+
     document.getElementById('mobBtnSaveJson').addEventListener('click', () => { closeMobMenu(); saveJsonFile(); });
     document.getElementById('mobBtnOpenImport').addEventListener('click', () => { closeMobMenu(); document.getElementById('btnOpenImport').click(); });
     document.getElementById('mobBtnOpenPreview').addEventListener('click', () => { closeMobMenu(); document.getElementById('btnOpenPreview').click(); });
@@ -5498,6 +6080,8 @@
     const initialStart = findStartRoom();
     state.selectedRoomId = initialStart ? initialStart.id : null;
     buildPalettes();
+    buildThemePresetsUI();
+    loadSavedTheme();
     bindEvents();
     bindPlaytestEvents();
     setWorldTool('select');
