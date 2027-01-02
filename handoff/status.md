@@ -7,3 +7,4 @@
 | 20261231-03 | 2026-12-31 | `.github/workflows/deploy-itch.yml` の `manleydev/butler-publish-itchio-action@v1` を廃止し、itch.io 公式 `butler` バイナリ直接ダウンロード＆push 方式へ置換。`workflow_dispatch` を追加し、`CHANGELOG.md` に1行追記。 |
 | 20261231-04 | 2026-12-31 | PWA（standalone）対応として `icon.svg` と `manifest.json` を追加し、`index.html` の `<head>` に `manifest` リンクと `theme-color` メタタグを追加（`v0.3.1` へ更新）。`deploy-itch.yml` の `dist/` コピー対象にも両ファイルを追加し、`CHANGELOG.md` を更新。 |
 | 20261231-05 | 2026-12-31 | Android Chrome の PWA インストール対応として `icon-192.png`（192×192）と `icon-512.png`（512×512）を生成・配置し、`manifest.json` の `icons` を `image/png` の2ファイルへ変更（`v0.3.2` へ更新）。`deploy-itch.yml` の `dist/` コピー対象にも追加し、`CHANGELOG.md` を更新。 |
+| 20270102-01 | 2027-01-02 | `mv-map-editor-v0.4-pwa.zip` の `index.html` で上書き更新（PWA設定 `manifest.json` / `theme-color` および `AUTOSAVE_KEY` 互換維持、`node --check` 通過）。システムプロパティ（テーマプリセット4種＋カスタム配色）追加、無効通路の赤い「×」マーカーをワンタップで塞ぐ機能を追加し、`CHANGELOG.md` を更新（v0.4デプロイ）。 |
