@@ -7,3 +7,4 @@
 - v0.3.2 (2026-12-31): Android Chrome PWAインストール対応として `icon-192.png`・`icon-512.png` を追加し、`manifest.json` の `icons` をPNGへ変更（`deploy-itch.yml` の dist コピー対象にも追加）
 - v0.4 (2027-01-02): システムプロパティ（テーマプリセット4種＋カスタム配色）追加、無効通路の赤い「×」マーカーをワンタップで塞ぐ機能を追加（PWA対応維持）
 - v0.5 (2027-01-02): テストプレイ強化（1マス隙間くぐりスライディング・2段J/SLIDE能力ON/OFFトグル・現在部屋の即編集ボタン・ジャンプ軌跡表示）
+- CI (2027-01-02): 同一リポジトリPRを AUTO_MERGE_TOKEN で自動マージする .github/workflows/auto-merge.yml を追加
